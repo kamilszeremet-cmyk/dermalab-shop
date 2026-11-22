@@ -14,5 +14,6 @@ Kolekcja online (wszystkie linki): https://claude.ai/artifact/Hkd39ZNXQ6C387geNc
 | 05 | Busik Leona | gra dla 4-latka (HTML) | kolory, liczenie do 3, zwierzaki, polski lektor, bez przegranych | 2026-11-18 |
 | 06 | Gabinet Prezesa | interaktywna historia biznesu (HTML) | 9 kryzysów: Nintendo, Kodak, Atari, Harley, Commodore, Apple, Blockbuster, LEGO, Marvel | 2026-11-19 |
 | 07 | Kurs na Calais | komiks (HTML/SVG, webtoon) | 9 kadrów z ekspresowego kursu, suchy humor, automat z kawą, tapeta od syna | 2026-11-19 |
+| 08 | MOP Freestyle | gra rytmiczna + utwór (Web Audio) | boom-bap 90 BPM, własna zwrotka o dniu kierowcy, karaoke, stopa/werbel | 2026-11-22 |
 
 ## Pomysły na kolejne (niewykorzystane)
