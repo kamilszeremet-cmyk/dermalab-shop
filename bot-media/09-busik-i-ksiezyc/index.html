@@ -1,0 +1,176 @@
+<title>Busik i Księżyc</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Nunito:wght@600;800&display=swap">
+<style>
+/* layout: bedtime picture book — one page per screen: night illustration on top, large read-aloud text below, page dots and soft controls */
+:root{
+  --night:#0e1430; --night2:#18214a; --text:#f4ecd6; --dim:#9aa3c7; --moon:#f6e7a8; --bus:#ffc928; --leaf:#2f5b4a; --hl:#ffd98a;
+  --disp:"Fraunces", Georgia, serif; --body:"Nunito", system-ui, sans-serif;
+  color-scheme:dark;
+}
+html,body{height:100%;background:var(--night);color:var(--text)}
+[hidden]{display:none!important}
+body{font-family:var(--body);margin:0;-webkit-tap-highlight-color:transparent}
+.book{min-height:100%;box-sizing:border-box;max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:12px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 20px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px 10px;flex-wrap:wrap}
+h1{white-space:nowrap}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(22px,6vw,30px);margin:0;color:var(--moon)}
+.ctrl{display:flex;gap:6px}
+.ib{font-family:var(--body);font-weight:800;font-size:13px;background:var(--night2);color:var(--text);border:1px solid #2c3770;border-radius:99px;padding:8px 12px;min-height:40px;cursor:pointer;white-space:nowrap}
+.ib[aria-pressed="true"]{background:var(--moon);color:var(--night);border-color:var(--moon)}
+.ib:focus-visible,.nav:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.pic{border-radius:18px;overflow:hidden;background:var(--night2);aspect-ratio:4/3;max-width:100%}
+.pic svg{display:block;width:100%;height:100%}
+.txt{font-family:var(--disp);font-weight:500;font-size:clamp(20px,5.6vw,27px);line-height:1.45;min-height:6.5em;margin:0;text-wrap:pretty}
+.txt span{transition:color .2s,background .2s;border-radius:4px}
+.txt span.on{color:var(--night);background:var(--hl)}
+.navrow{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}
+.nav{font-family:var(--body);font-weight:800;font-size:18px;background:var(--moon);color:var(--night);border:0;border-radius:16px;padding:14px 22px;min-height:56px;cursor:pointer}
+.nav:disabled{opacity:.25;cursor:default}
+.dots{display:flex;justify-content:center;gap:7px;flex-wrap:wrap}
+.dots i{width:10px;height:10px;border-radius:50%;background:#2c3770}
+.dots i.on{background:var(--moon)}
+.sheet{position:fixed;inset:auto 0 0 0;z-index:5;background:var(--night2);border-top:1px solid #2c3770;border-radius:20px 20px 0 0;
+  padding:16px max(18px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:12px}
+.sheet label{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:600}
+.sheet input[type=text]{font-family:var(--body);font-size:17px;background:var(--night);color:var(--text);border:1px solid #2c3770;border-radius:10px;padding:8px 10px;width:9em}
+.sheet small{color:var(--dim);line-height:1.4}
+.twinkle{animation:tw 3s ease-in-out infinite}
+@keyframes tw{50%{opacity:.35}}
+.float{animation:fl 4s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.twinkle,.float{animation:none}}
+</style>
+
+<div class="book">
+  <div class="top">
+    <h1>Busik i Księżyc</h1>
+    <div class="ctrl">
+      <button class="ib" id="readBtn" type="button" aria-pressed="false">Czytaj na głos</button>
+      <button class="ib" id="musicBtn" type="button" aria-pressed="false">Pozytywka</button>
+      <button class="ib" id="setBtn" type="button" aria-label="Ustawienia">⚙</button>
+    </div>
+  </div>
+  <div class="pic" id="pic"></div>
+  <p class="txt" id="txt"></p>
+  <div class="navrow">
+    <button class="nav" id="prev" type="button" aria-label="Poprzednia strona">←</button>
+    <div class="dots" id="dots"></div>
+    <button class="nav" id="next" type="button" aria-label="Następna strona">→</button>
+  </div>
+</div>
+
+<div class="sheet" id="sheet" hidden>
+  <label for="kid">Imię dziecka <input id="kid" type="text" maxlength="14" value="Leon"></label>
+  <label for="auto">Sam przewracaj strony przy czytaniu <input id="auto" type="checkbox" checked style="width:24px;height:24px;accent-color:#f6e7a8"></label>
+  <small>Czytanie na głos korzysta z polskiego głosu telefonu, jeśli telefon taki ma. Ekran jest ciemny, żeby nie rozbudzać przed snem.</small>
+  <button class="nav" id="closeSet" type="button">Gotowe</button>
+</div>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+let NAME='Leon';try{NAME=localStorage.getItem('bik-name')||'Leon';}catch(e){}
+const PAGES=[
+ {t:'Na końcu ulicy, pod wielką lipą, mieszkał żółty Busik. W dzień woził paczki. A w nocy… nie mógł zasnąć.',s:{tree:1,bus:'tree',lamps:0,moon:'high'}},
+ {t:'„Może policzę latarnie” — pomyślał Busik. Jedna. Dwie. Trzy. Latarnie mrugały, ale sen nie przychodził.',s:{lamps:3,bus:'street',moon:'high'}},
+ {t:'Nagle na lusterku usiadła Sowa. „Hu-hu, czemu nie śpisz?” „Bo mam jeszcze jedną paczkę” — szepnął Busik.',s:{lamps:3,bus:'street',owl:'mirror',moon:'high'}},
+ {t:'Paczka była mała i niebieska. Ktoś napisał na niej kredką: „Dla Księżyca”.',s:{close:'parcel',moon:'high'}},
+ {t:'„Księżyc jest bardzo wysoko” — powiedziała Sowa. „To pojedziemy na najwyższą górkę” — odpowiedział Busik. Brum. Cichutko, żeby nikogo nie obudzić.',s:{hill:1,bus:'climb',owl:'fly',moon:'high'}},
+ {t:'Na górce było tak cicho, że słychać było gwiazdy. Busik zatrąbił delikatnie: bip.',s:{hill:1,bus:'top',owl:'roof',moon:'mid',stars:2}},
+ {t:'Księżyc zszedł trochę niżej i uśmiechnął się. „Ta paczka jest od mnie dla ciebie” — powiedział. W środku był kocyk utkany z gwiazdek.',s:{hill:1,bus:'top',owl:'roof',moon:'low',blanket:'float',stars:2}},
+ {t:'Busik wrócił pod lipę, przykrył się gwiezdnym kocykiem i zasnął. A Sowa szepnęła: „Dobranoc, Busiku. Dobranoc, {NAME}”.',s:{tree:1,bus:'tree',blanket:'on',owl:'branch',moon:'high',sleep:1}}];
+let page=0,reading=false,music=false,autoTurn=true;
+
+/* ilustracje */
+function bus(x,y,sc=1,rot=0,sleep=false,blanket=false){return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${sc})">
+ <rect x="-60" y="-34" width="120" height="50" rx="14" fill="#ffc928"/><rect x="-60" y="2" width="120" height="7" fill="#e0a400"/>
+ <rect x="-48" y="-26" width="24" height="18" rx="4" fill="${sleep?'#33406e':'#bfe8ff'}"/><rect x="-18" y="-26" width="24" height="18" rx="4" fill="${sleep?'#33406e':'#bfe8ff'}"/><rect x="14" y="-26" width="34" height="24" rx="4" fill="${sleep?'#33406e':'#bfe8ff'}"/>
+ ${sleep?'<path d="M22 -14 q6 5 12 0 M36 -14 q6 5 12 0" stroke="#0e1430" stroke-width="2.5" fill="none"/>':'<circle cx="28" cy="-14" r="2.5" fill="#0e1430"/><circle cx="40" cy="-14" r="2.5" fill="#0e1430"/>'}
+ <rect x="54" y="-2" width="7" height="6" rx="2" fill="${sleep?'#8a7a3a':'#fff4a8'}"/>
+ <circle cx="-32" cy="18" r="11" fill="#141a33"/><circle cx="-32" cy="18" r="4" fill="#9aa3c7"/><circle cx="34" cy="18" r="11" fill="#141a33"/><circle cx="34" cy="18" r="4" fill="#9aa3c7"/>
+ ${blanket?'<path d="M-66 -36 q66 -14 132 0 l4 34 q-70 10 -140 0z" fill="#3d4f9a" opacity=".95"/><g fill="#f6e7a8">'+[[-44,-26],[-20,-30],[6,-24],[30,-30],[50,-20],[-30,-12],[18,-10]].map(([a,b])=>`<path d="M${a} ${b-4} l1.5 3 3.2 .5 -2.3 2.3 .6 3.2 -3 -1.5 -3 1.5 .6 -3.2 -2.3 -2.3 3.2 -.5z"/>`).join('')+'</g>':''}
+</g>`;}
+function owl(x,y,sc=1,flying=false){return `<g transform="translate(${x} ${y}) scale(${sc})" class="${flying?'float':''}">
+ ${flying?'<path d="M-14 4 q-18 -14 -26 2 q14 -2 26 8z M14 4 q18 -14 26 2 q-14 -2 -26 8z" fill="#8a6a4f"/>':''}
+ <ellipse cx="0" cy="6" rx="13" ry="16" fill="#a3825f"/><ellipse cx="0" cy="10" rx="8" ry="10" fill="#d9c29b"/>
+ <circle cx="-5" cy="-2" r="5" fill="#fff"/><circle cx="5" cy="-2" r="5" fill="#fff"/><circle cx="-5" cy="-2" r="2.4" fill="#0e1430"/><circle cx="5" cy="-2" r="2.4" fill="#0e1430"/>
+ <path d="M-2 3 l2 3 2 -3z" fill="#ffb347"/><path d="M-12 -10 l4 6 M12 -10 l-4 6" stroke="#a3825f" stroke-width="4" stroke-linecap="round"/></g>`;}
+function lamp(x,on){return `<g><rect x="${x-2}" y="150" width="4" height="70" fill="#4a5280"/><path d="M${x} 150 q0 -10 10 -10" stroke="#4a5280" stroke-width="4" fill="none"/>
+ ${on?`<circle cx="${x+12}" cy="142" r="18" fill="#ffd98a" opacity=".18" class="twinkle"/><circle cx="${x+12}" cy="142" r="5" fill="#ffd98a"/>`:''}</g>`;}
+function moon(pos,face){const p={high:[320,50,24],mid:[300,70,30],low:[260,80,38]}[pos];return `<g><circle cx="${p[0]}" cy="${p[1]}" r="${p[2]*1.8}" fill="#f6e7a8" opacity=".08"/><circle cx="${p[0]}" cy="${p[1]}" r="${p[2]}" fill="#f6e7a8"/>
+ ${face?`<circle cx="${p[0]-p[2]*.35}" cy="${p[1]-p[2]*.1}" r="2.5" fill="#8a7a3a"/><circle cx="${p[0]+p[2]*.25}" cy="${p[1]-p[2]*.1}" r="2.5" fill="#8a7a3a"/><path d="M${p[0]-p[2]*.35} ${p[1]+p[2]*.3} q${p[2]*.3} ${p[2]*.3} ${p[2]*.6} 0" stroke="#8a7a3a" stroke-width="2.5" fill="none"/>`:''}</g>`;}
+function stars(n){const pts=[[30,30],[80,60],[140,24],[190,50],[230,20],[60,100],[120,90],[370,110],[350,150],[20,140],[250,120],[170,110]];
+ return pts.slice(0,n===2?12:8).map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i%3?1.4:2}" fill="#f4ecd6" class="twinkle" style="animation-delay:${i*.37}s"/>`).join('');}
+function scene(s){
+ let h=`<rect width="400" height="300" fill="#121a3d"/>`+stars(s.stars||1);
+ if(s.close==='parcel'){return h+moon('high')+`<g transform="translate(200 175)"><rect x="-80" y="-60" width="160" height="120" rx="10" fill="#3d8bff"/><rect x="-10" y="-60" width="20" height="120" fill="#8fc0ff"/><rect x="-80" y="-10" width="160" height="20" fill="#8fc0ff"/>
+  <path d="M-24 -60 q24 -30 24 0 q0 -30 24 0" stroke="#ffd98a" stroke-width="7" fill="none"/>
+  <text x="0" y="45" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="17" fill="#0e1430" transform="rotate(-3)">Dla Księżyca</text></g>`;}
+ h+=moon(s.moon||'high',s.moon==='low'||s.moon==='mid');
+ if(s.hill){h+=`<path d="M-20 300 Q120 150 230 170 T420 230 V300z" fill="#1f3a34"/><path d="M-20 300 Q150 230 420 270 V300z" fill="#173029"/>`;}
+ else{h+=`<rect y="220" width="400" height="80" fill="#1b2347"/><rect y="236" width="400" height="6" fill="#2a3466"/>`;}
+ if(s.tree){h+=`<rect x="70" y="140" width="18" height="90" fill="#4a3a2a"/><circle cx="79" cy="120" r="54" fill="#2f5b4a"/><circle cx="48" cy="140" r="34" fill="#28503f"/><circle cx="112" cy="140" r="34" fill="#28503f"/>`;}
+ if(s.lamps){h+=[1,2,3].map(i=>lamp(60+i*80,i<=s.lamps)).join('');}
+ const B={tree:[190,212,1,0],street:[200,212,1,0],climb:[150,206,.8,-16],top:[230,155,.8,-3]}[s.bus];
+ if(B)h+=bus(B[0],B[1],B[2],B[3],!!s.sleep,s.blanket==='on');
+ if(s.blanket==='float'){h+=`<g class="float"><path d="M180 92 q50 -14 100 0 l-4 34 q-46 10 -92 0z" fill="#3d4f9a"/>${[[196,100],[220,96],[246,100],[266,104],[230,114]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="3" fill="#f6e7a8"/>`).join('')}</g>`;}
+ if(s.owl==='mirror')h+=owl(B[0]+66,B[1]-38,1);
+ if(s.owl==='fly')h+=owl(250,120,1,true);
+ if(s.owl==='roof')h+=owl(B[0]-10,B[1]-44,.9);
+ if(s.owl==='branch')h+=owl(110,108,.9);
+ if(s.sleep)h+=`<text x="250" y="170" font-family="Fraunces, serif" font-size="22" fill="#f4ecd6" class="twinkle">z</text><text x="266" y="152" font-family="Fraunces, serif" font-size="16" fill="#f4ecd6" class="twinkle" style="animation-delay:.6s">z</text>`;
+ return h;
+}
+
+/* tekst i czytanie */
+const textOf=i=>PAGES[i].t.replace('{NAME}',NAME);
+function render(){
+ const p=PAGES[page];$('pic').innerHTML=`<svg viewBox="0 0 400 300" role="img" aria-label="Ilustracja do strony ${page+1}">${scene(p.s)}</svg>`;
+ const words=textOf(page).split(' ');$('txt').innerHTML=words.map(w=>`<span>${w}</span>`).join(' ');
+ $('dots').innerHTML=PAGES.map((_,i)=>`<i class="${i===page?'on':''}"></i>`).join('');
+ $('prev').disabled=page===0;$('next').textContent=page===PAGES.length-1?'Od nowa':'→';
+ $('next').setAttribute('aria-label',page===PAGES.length-1?'Od początku':'Następna strona');
+}
+let plVoice=null;function loadV(){try{plVoice=speechSynthesis.getVoices().find(v=>/^pl/i.test(v.lang))||null;}catch(e){}}
+try{loadV();speechSynthesis.onvoiceschanged=loadV;}catch(e){}
+function speak(){
+ try{speechSynthesis.cancel();}catch(e){return;}
+ const txt=textOf(page),spans=[...$('txt').querySelectorAll('span')];
+ const starts=[];let pos=0;for(const s of spans){starts.push(pos);pos+=s.textContent.length+1;}
+ const u=new SpeechSynthesisUtterance(txt);u.lang='pl-PL';if(plVoice)u.voice=plVoice;u.rate=.85;u.pitch=1.05;
+ u.onboundary=e=>{let k=0;for(let i=0;i<starts.length;i++)if(starts[i]<=e.charIndex)k=i;spans.forEach((s,i)=>s.classList.toggle('on',i===k));};
+ const mine=page;
+ u.onend=()=>{spans.forEach(s=>s.classList.remove('on'));if(reading&&autoTurn&&mine===page&&page<PAGES.length-1){setTimeout(()=>{if(reading&&mine===page){page++;render();speak();}},1400);}
+  else if(reading&&page===PAGES.length-1){setReading(false);}};
+ try{speechSynthesis.speak(u);}catch(e){}
+}
+function setReading(v){reading=v;$('readBtn').setAttribute('aria-pressed',String(v));$('readBtn').textContent=v?'Zatrzymaj czytanie':'Czytaj na głos';
+ if(v)speak();else{try{speechSynthesis.cancel();}catch(e){}$('txt').querySelectorAll('span').forEach(s=>s.classList.remove('on'));}}
+$('readBtn').onclick=()=>{if(!('speechSynthesis' in window)){$('readBtn').textContent='Brak głosu w tej przeglądarce';$('readBtn').disabled=true;return;}setReading(!reading);};
+function go(d){page=d>0&&page===PAGES.length-1?0:Math.max(0,Math.min(PAGES.length-1,page+d));render();if(reading)speak();}
+$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1);});
+let sx=null;$('pic').addEventListener('touchstart',e=>{sx=e.touches[0].clientX;},{passive:true});
+$('pic').addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>50)go(dx<0?1:-1);sx=null;});
+
+/* pozytywka */
+let ac=null,mt=null,mstep=0,mnext=0;
+const MEL=[72,76,79,76,74,77,81,77,72,76,79,84,83,79,74,79, 76,79,84,79,77,81,84,81,76,72,74,79,72,null,null,null];
+const BAS=[48,48,53,53,48,48,55,55];
+function bell(t,m,v){const f=440*Math.pow(2,(m-69)/12),o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain(),g2=ac.createGain();
+ o.frequency.value=f;o2.frequency.value=f*4.01;g2.gain.value=.25;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.005);g.gain.exponentialRampToValueAtTime(.0008,t+2.2);
+ o.connect(g);o2.connect(g2).connect(g);g.connect(ac.destination);o.start(t);o2.start(t);o.stop(t+2.3);o2.stop(t+2.3);}
+function msched(){const sp=.42;while(mnext<ac.currentTime+.2){const n=MEL[mstep%MEL.length];if(n)bell(mnext,n,.05);if(mstep%4===0)bell(mnext,BAS[(mstep/4|0)%BAS.length],.035);mnext+=sp;mstep++;}}
+$('musicBtn').onclick=()=>{try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume();}catch(e){return;}
+ music=!music;$('musicBtn').setAttribute('aria-pressed',String(music));
+ if(music){mnext=ac.currentTime+.1;mt=setInterval(msched,50);}else clearInterval(mt);};
+
+/* ustawienia */
+$('setBtn').onclick=()=>{$('kid').value=NAME;$('auto').checked=autoTurn;$('sheet').hidden=false;};
+$('closeSet').onclick=()=>{NAME=$('kid').value.trim()||'Leon';autoTurn=$('auto').checked;try{localStorage.setItem('bik-name',NAME);}catch(e){}$('sheet').hidden=true;render();};
+render();
+})();
+</script>
