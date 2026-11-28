@@ -1,0 +1,204 @@
+<title>Wojna Konsol</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* layout: early-90s DOS management screen — box-drawn windows on VGA blue: status, market table, share chart, quarterly orders, report */
+:root{
+  --bg:#0000a8; --win:#0000a8; --frame:#55ffff; --fg:#ffffff; --dim:#a8a8ff; --yel:#ffff55; --red:#ff5555; --grn:#55ff55; --mag:#ff55ff; --sel:#00a8a8;
+  --disp:"VT323", "Courier New", monospace; --mono:"IBM Plex Mono", ui-monospace, monospace;
+  color-scheme:dark;
+}
+html,body{background:var(--bg);color:var(--fg)}
+[hidden]{display:none!important}
+body{font-family:var(--mono);font-size:14px;line-height:1.4;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:10px 28px}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.bar{background:var(--sel);color:#000;font-family:var(--disp);font-size:22px;padding:2px 10px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.win{border:3px double var(--frame);padding:10px 12px 12px;position:relative}
+.win > h2{position:absolute;top:-13px;left:12px;margin:0;background:var(--bg);padding:0 6px;font-family:var(--disp);font-weight:400;font-size:21px;color:var(--yel);line-height:1.1}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 12px}
+.kv b{display:block;font-weight:400;color:var(--dim);font-size:12px}
+.kv span{font-family:var(--disp);font-size:26px;line-height:1;font-variant-numeric:tabular-nums}
+.prog{height:12px;border:1px solid var(--frame);margin-top:4px}
+.prog i{display:block;height:100%;background:var(--yel)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-weight:400;color:var(--dim);text-align:right;font-size:12px;padding:2px 4px}
+th:first-child,td:first-child{text-align:left}
+td{text-align:right;padding:3px 4px;border-top:1px dotted #3a3aff}
+tr.me td{color:var(--yel)}
+.tscroll{overflow-x:auto}
+canvas{display:block;width:100%;height:150px}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--dim);margin-top:4px}
+.leg i{display:inline-block;width:10px;height:10px;margin-right:4px;vertical-align:-1px}
+.orders{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 16px}
+.f{display:flex;flex-direction:column;gap:3px;min-width:0}
+.f label{display:flex;justify-content:space-between;gap:8px;color:var(--dim);font-size:13px}
+.f label output{color:var(--fg)}
+input[type=range]{width:100%;accent-color:var(--yel);min-height:26px}
+.price{display:flex;gap:6px;flex-wrap:wrap}
+button{font-family:var(--disp);font-size:21px;line-height:1;background:#a8a8a8;color:#000;border:0;box-shadow:inset -3px -3px 0 #545454,inset 3px 3px 0 #fff;padding:8px 14px;cursor:pointer;min-height:40px}
+button:active{box-shadow:inset 3px 3px 0 #545454,inset -3px -3px 0 #fff}
+button:focus-visible{outline:2px solid var(--yel);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.on{background:var(--yel)}
+button.go{background:var(--grn)}
+button.launch{background:var(--mag)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;grid-column:1 / -1;align-items:center}
+.hint{color:var(--dim);font-size:12px}
+.rep{display:flex;flex-direction:column;gap:3px;font-size:13px}
+.rep .g{color:var(--grn)}.rep .r{color:var(--red)}.rep .y{color:var(--yel)}
+.ov{position:fixed;inset:0;z-index:9;background:rgba(0,0,80,.92);display:flex;align-items:center;justify-content:center;overflow:auto;
+  padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.ov .win{max-width:540px;width:100%;background:var(--bg);display:flex;flex-direction:column;gap:10px}
+.ov p{margin:0}
+.big{font-family:var(--disp);font-size:52px;line-height:1;color:var(--yel)}
+@media (max-width:560px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.orders{grid-template-columns:1fr}}
+</style>
+
+<div class="wrap">
+  <div class="bar"><span>WOJNA KONSOL v1.0</span><span id="when">1990 Q1</span></div>
+
+  <div class="win"><h2>ODRA ELECTRONICS</h2>
+    <div class="grid">
+      <div class="kv"><b>Gotówka</b><span id="cash"></span></div>
+      <div class="kv"><b>Udział w rynku</b><span id="share"></span></div>
+      <div class="kv"><b>Konsola</b><span id="gen"></span></div>
+      <div class="kv"><b>Baza graczy</b><span id="base"></span></div>
+      <div class="kv"><b>Biblioteka gier</b><span id="lib"></span></div>
+      <div class="kv"><b>Marka</b><span id="brand"></span></div>
+      <div class="kv" style="grid-column:span 2"><b id="devLbl">Prace nad następną generacją</b><div class="prog"><i id="dev"></i></div></div>
+    </div>
+  </div>
+
+  <div class="win"><h2>RYNEK</h2>
+    <div class="tscroll"><table><thead><tr><th>Firma</th><th>Konsola</th><th>Gry</th><th>Marka</th><th>Cena</th><th>Udział</th></tr></thead><tbody id="tbl"></tbody></table></div>
+    <canvas id="cv" aria-label="Udziały w rynku w czasie"></canvas>
+    <div class="leg"><span><i style="background:#ffff55"></i>Odra</span><span><i style="background:#ff55ff"></i>Hanami Denki</span><span><i style="background:#55ffff"></i>Blue Mesa</span></div>
+  </div>
+
+  <div class="win"><h2>DECYZJE NA KWARTAŁ</h2>
+    <div class="orders">
+      <div class="f"><label for="spend">Budżet kwartału <output id="spendO"></output></label><input id="spend" type="range" min="0" max="12" step="1" value="6"></div>
+      <div class="f"><label>Cena konsoli</label><div class="price" id="price"><button type="button" data-p="0">Tania</button><button type="button" data-p="1" class="on">Średnia</button><button type="button" data-p="2">Droga</button></div></div>
+      <div class="f"><label for="rd">Badania i rozwój <output id="rdO"></output></label><input id="rd" type="range" min="0" max="100" value="40"></div>
+      <div class="f"><label for="gm">Gry i licencje <output id="gmO"></output></label><input id="gm" type="range" min="0" max="100" value="35"></div>
+      <div class="f"><label for="mk">Marketing <output id="mkO"></output></label><input id="mk" type="range" min="0" max="100" value="25"></div>
+      <div class="f"><span class="hint" id="unit"></span></div>
+      <div class="acts"><button class="go" id="endQ" type="button">Zakończ kwartał</button><button class="launch" id="launch" type="button" disabled>Premiera nowej konsoli</button><span class="hint" id="launchHint"></span></div>
+    </div>
+  </div>
+
+  <div class="win"><h2>RAPORT</h2><div class="rep" id="rep"></div></div>
+  <p class="hint">Firmy są fikcyjne. Przebieg rynku luźno przypomina lata 1990–1995, ale liczby to uproszczony model gry, a nie dane historyczne.</p>
+</div>
+
+<div class="ov" id="ov"></div>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id);const rnd=Math.random;const QN=24;
+const GEN=['','8-bit','16-bit','32-bit CD'],NEED=[0,0,130,240],BASECOST=[0,55,150,320],PM=[1.35,1,.72],PMARGIN=[.95,1.15,1.4],PNAME=['Tania','Średnia','Droga'];
+const fmt=v=>(v<0?'−':'')+'$'+Math.abs(v).toFixed(1)+'M';
+let S;
+function fresh(){return{q:0,cash:20,gen:1,dev:0,lib:22,brand:42,price:1,baseNew:2.2,baseOld:0,hist:[],rep:[{c:'y',t:'Styczeń 1990. Masz konsolę 8-bit, 22 gry i fabrykę w Opolu. Konkurencja szykuje 16 bitów.'}],launchedQ:-9,costShock:0,over:false,
+ riv:[{n:'Hanami Denki',gen:1,lib:60,brand:72,price:1},{n:'Blue Mesa',gen:2,lib:18,brand:55,price:1}]};}
+function rivScript(r,i,q){
+ if(i===0){if(q===5){r.gen=2;r.lib=12;S.rep.push({c:'r',t:'Hanami Denki wypuszcza konsolę 16-bit. Kolejka przed sklepami w Tokio ma własną kolejkę.'});}
+  if(q===21){r.gen=3;r.lib=8;S.rep.push({c:'r',t:'Hanami Denki ma 32 bity i CD. Reklama pokazuje gracza w nocnym klubie.'});}
+  r.lib+=4+rnd()*2;r.brand=Math.min(90,r.brand+.4);}
+ else{r.lib+=3.5+rnd()*2;
+  if(q===4){r.brand+=8;S.rep.push({c:'r',t:'Blue Mesa ma maskotkę, która biega szybciej niż twoja księgowość.'});}
+  if(q===15){r.brand-=14;S.rep.push({c:'g',t:'Blue Mesa wypuszcza nakładkę CD. Gry to głównie filmy z aktorami z reklam proszku. Flop.'});}
+  if(q===20){r.gen=3;r.lib=6;r.price=2;r.brand-=6;S.rep.push({c:'r',t:'Blue Mesa ogłasza konsolę 32-bit z zaskoczenia. Sklepy dowiadują się z gazet.'});}
+  r.brand=Math.max(25,Math.min(85,r.brand));}
+}
+const unitCost=(g,q)=>BASECOST[g]*Math.pow(.95,q-(g===2?2:g===3?14:-10))*(1+S.costShock);
+const marketM=q=>3.2+q*.14;
+const attract=(gen,lib,brand,p)=>Math.pow(gen,1.8)*Math.sqrt(lib+5)*(brand/50+.5)*PM[p];
+function myPrice(){return unitCost(S.gen,S.q)*PMARGIN[S.price];}
+
+function render(){
+ const year=1990+Math.floor(S.q/4);$('when').textContent=year+' Q'+(S.q%4+1)+' · kwartał '+(Math.min(S.q,QN-1)+1)+'/'+QN;
+ const c=$('cash');c.textContent=fmt(S.cash);c.style.color=S.cash<0?'var(--red)':'';
+ const sh=S.hist.length?S.hist[S.hist.length-1][0]:0;$('share').textContent=(sh*100).toFixed(0)+'%';
+ $('gen').textContent=GEN[S.gen];$('base').textContent=(S.baseNew+S.baseOld).toFixed(1)+'M';$('lib').textContent=Math.round(S.lib);$('brand').textContent=Math.round(S.brand);
+ if(S.gen<3){$('devLbl').textContent='Prace nad konsolą '+GEN[S.gen+1]+': '+Math.min(100,Math.round(S.dev/NEED[S.gen+1]*100))+'%';$('dev').style.width=Math.min(100,S.dev/NEED[S.gen+1]*100)+'%';}
+ else{$('devLbl').textContent='Masz najnowszą generację';$('dev').style.width='100%';}
+ const ready=S.gen<3&&S.dev>=NEED[S.gen+1];$('launch').disabled=!ready||S.over;
+ $('launchHint').textContent=ready?'Gotowe. Premiera kosztuje $4M, a nowa konsola startuje od zera gier.':'';
+ const rows=[{n:'Odra (ty)',gen:S.gen,lib:S.lib,brand:S.brand,price:S.price,me:1},...S.riv];
+ const last=S.hist[S.hist.length-1]||[0,0,0];
+ $('tbl').innerHTML=rows.map((r,i)=>`<tr class="${r.me?'me':''}"><td>${r.n}</td><td>${GEN[r.gen]}</td><td>${Math.round(r.lib)}</td><td>${Math.round(r.brand)}</td><td>${PNAME[r.price]}</td><td>${(last[i]*100).toFixed(0)}%</td></tr>`).join('');
+ const sp=+$('spend').value,tot=(+$('rd').value)+(+$('gm').value)+(+$('mk').value)||1;
+ $('spendO').textContent='$'+sp+'M';['rd','gm','mk'].forEach(k=>$(k+'O').textContent='$'+(sp*(+$(k).value)/tot).toFixed(1)+'M');
+ $('unit').textContent=`Koszt konsoli: $${unitCost(S.gen,S.q).toFixed(0)} · cena: $${myPrice().toFixed(0)} · koszty stałe $1,5M/kw.`;
+ document.querySelectorAll('#price button').forEach(b=>b.classList.toggle('on',+b.dataset.p===S.price));
+ $('rep').innerHTML=S.rep.slice(-9).reverse().map(r=>`<div class="${r.c||''}">${r.t}</div>`).join('');
+ chart();
+}
+function chart(){
+ const cv=$('cv'),g=cv.getContext('2d'),dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);
+ g.clearRect(0,0,W,H);g.strokeStyle='#3a3aff';g.lineWidth=1;g.font='12px "IBM Plex Mono", monospace';g.fillStyle='#a8a8ff';
+ for(const v of [0,.25,.5,.75]){const y=H-18-(H-28)*v;g.beginPath();g.moveTo(32,y+.5);g.lineTo(W,y+.5);g.stroke();g.fillText(Math.round(v*100)+'%',0,y+4);}
+ for(let yr=0;yr<6;yr++){const x=32+(W-36)*(yr*4)/(QN-1);g.fillText(String(1990+yr),x,H-3);}
+ ['#ffff55','#ff55ff','#55ffff'].forEach((col,i)=>{g.strokeStyle=col;g.lineWidth=i?2:3;g.beginPath();S.hist.forEach((h,q)=>{const x=32+(W-36)*q/(QN-1),y=H-18-(H-28)*h[i];q?g.lineTo(x,y):g.moveTo(x,y);});g.stroke();});
+}
+function endQuarter(){
+ if(S.over)return;S.rep=[];
+ const sp=+$('spend').value,tot=(+$('rd').value)+(+$('gm').value)+(+$('mk').value)||1;
+ const rd=sp*(+$('rd').value)/tot,gm=sp*(+$('gm').value)/tot,mk=sp*(+$('mk').value)/tot;
+ S.riv.forEach((r,i)=>rivScript(r,i,S.q));
+ // wydarzenia
+ if(rnd()<.35){const ev=rnd();
+  if(ev<.2){S.brand+=8;S.rep.push({c:'g',t:'Twoja maskotka, Pan Kabel, trafia na pudełka płatków. Dzieci pytają, czym jest kabel.'});}
+  else if(ev<.4){S.brand-=3;S.riv.forEach(r=>r.brand-=3);S.rep.push({c:'r',t:'Gazety piszą o przemocy w grach. Politycy oglądają 30 sekund i już wszystko wiedzą.'});}
+  else if(ev<.55){S.costShock=.12;S.rep.push({c:'r',t:'Pożar fabryki pamięci w Azji. Kości RAM drożeją, a twoja marża chudnie.'});}
+  else if(ev<.7){S.lib=Math.max(0,S.lib-5);S.rep.push({c:'r',t:'Studio zewnętrzne przechodzi do rywala. Na pożegnanie zostawia niedokończoną grę o pingwinie.'});}
+  else if(ev<.85){S.brand+=5;S.rep.push({c:'g',t:'Magazyn z kiosku daje twojej konsoli 92%. Recenzent dostał koszulkę. Przypadek.'});}
+  else{S.lib+=4;S.rep.push({c:'g',t:'Polski programista z Wrocławia przysyła grę na dyskietce. Jest lepsza niż połowa katalogu.'});}}
+ else S.costShock=Math.max(0,S.costShock-.06);
+ // inwestycje
+ S.dev+=rd*3.4;S.lib+=gm*1.25+(S.baseNew)*.9;S.brand=Math.max(5,Math.min(95,S.brand*.97+mk*1.1));
+ // rynek
+ const A=[attract(S.gen,S.lib,S.brand,S.price),...S.riv.map(r=>attract(r.gen,r.lib,r.brand,r.price))];
+ const sum=A.reduce((a,b)=>a+b,0),shares=A.map(a=>a/sum);
+ const units=marketM(S.q)*shares[0],cost=unitCost(S.gen,S.q),price=cost*PMARGIN[S.price];
+ const hw=units*(price-cost)/1, roy=S.baseNew*.55+S.baseOld*.3;
+ S.baseNew+=units;S.baseOld*=.75;
+ const pnl=hw+roy-sp-1.5;S.cash+=pnl;
+ S.hist.push(shares);
+ S.rep.push({c:pnl>=0?'g':'r',t:`Sprzedane konsole: ${units.toFixed(2)}M. Sprzęt ${fmt(hw)}, tantiemy z gier ${fmt(roy)}, wydatki ${fmt(-(sp+1.5))}. Wynik kwartału: ${fmt(pnl)}.`});
+ if(S.price===0&&hw<0)S.rep.push({c:'y',t:'Tania konsola sprzedaje się ze stratą na sprzęcie. Zarabiasz na grach, o ile ludzie je kupują.'});
+ S.q++;
+ if(S.cash<-15){S.over=true;render();end(true);return;}
+ if(S.q>=QN){S.over=true;render();end(false);return;}
+ render();
+}
+function launch(){
+ if(S.gen>=3||S.dev<NEED[S.gen+1])return;S.gen++;S.dev=0;S.cash-=4;S.baseOld+=S.baseNew;S.baseNew=0;S.lib=Math.round(S.lib*.15)+6;S.brand+=6;S.launchedQ=S.q;
+ S.rep.push({c:'y',t:`PREMIERA: konsola ${GEN[S.gen]} od Odra Electronics. Na start ${Math.round(S.lib)} gier, w tym jedna o busie.`});render();
+}
+function end(bankrupt){
+ const last4=S.hist.slice(-4).map(h=>h[0]),avg=last4.reduce((a,b)=>a+b,0)/Math.max(1,last4.length);
+ const v=bankrupt?'Bankructwo. Fabrykę w Opolu przejmuje producent lodówek. Lodówki mają 8 bitów.':
+  avg>.4?'Wygrywasz wojnę konsol. Rywale robią spotkania o tym, jak robić spotkania.':avg>.25?'Trzeci gracz z ambicjami i gotówką. Historia zna gorsze zakończenia.':'Przetrwałeś, ale gracze pamiętają cię głównie z reklamy z Panem Kablem.';
+ let best=null;try{best=localStorage.getItem('wk-best');if(!bankrupt&&(best===null||avg>+best))localStorage.setItem('wk-best',avg);}catch(e){}
+ const ov=$('ov');ov.hidden=false;
+ ov.innerHTML=`<div class="win"><h2>${bankrupt?'GAME OVER':'KONIEC 1995'}</h2><div class="big">${(avg*100).toFixed(0)}%</div><p>średni udział w rynku w ostatnim roku</p><p>${v}</p>
+ <p class="hint">Gotówka: ${fmt(S.cash)} · konsola: ${GEN[S.gen]} · baza graczy: ${(S.baseNew+S.baseOld).toFixed(1)}M${best!==null?' · poprzedni rekord: '+(+best*100).toFixed(0)+'%':''}</p>
+ <div><button class="go" id="again" type="button">Nowa gra</button></div></div>`;
+ $('again').onclick=()=>{ov.hidden=true;S=fresh();render();};
+}
+function intro(){const ov=$('ov');ov.hidden=false;
+ ov.innerHTML=`<div class="win"><h2>WOJNA KONSOL</h2><p>Rok 1990. Prowadzisz Odra Electronics, małego producenta konsol z Opola. Na rynku są dwie potęgi: Hanami Denki i Blue Mesa.</p>
+ <p>Co kwartał ustalasz budżet, jego podział na badania, gry i marketing oraz cenę konsoli. Kiedy prace się skończą, decydujesz o premierze nowej generacji: za wcześnie to drogie podzespoły i mało gier, za późno to stracony rynek.</p>
+ <p class="hint">Sześć lat, 24 kwartały. Bankructwo przy długu powyżej $15M.</p><div><button class="go" id="go" type="button">Start</button></div></div>`;
+ $('go').onclick=()=>{ov.hidden=true;};}
+['spend','rd','gm','mk'].forEach(k=>$(k).addEventListener('input',render));
+$('price').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;S.price=+b.dataset.p;render();});
+$('endQ').onclick=endQuarter;$('launch').onclick=launch;
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(chart,100);});
+S=fresh();render();intro();
+})();
+</script>
