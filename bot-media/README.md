@@ -17,5 +17,6 @@ Kolekcja online (wszystkie linki): https://claude.ai/artifact/Hkd39ZNXQ6C387geNc
 | 08 | MOP Freestyle | gra rytmiczna + utwór (Web Audio) | boom-bap 90 BPM, własna zwrotka o dniu kierowcy, karaoke, stopa/werbel | 2026-11-22 |
 | 09 | Busik i Księżyc | bajka na dobranoc (HTML/SVG) | 8 stron, czytanie na głos z podświetlaniem, pozytywka, imię dziecka | 2026-11-25 |
 | 10 | Wojna Konsol | strategia ekonomiczna (HTML, styl DOS) | fikcyjny producent konsol z Opola, 1990–1995, generacje 8/16/32-bit, budżet, cena, premiery | 2026-11-28 |
+| 11 | Załadunek | łamigłówka logiczna (HTML) | pakowanie busa pod kolejność rozładunków i środek ciężkości, 6 poziomów sprawdzonych solverem | 2026-12-01 |
 
 ## Pomysły na kolejne (niewykorzystane)

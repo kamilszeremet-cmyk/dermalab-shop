@@ -1,0 +1,154 @@
+<title>Załadunek</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap">
+<style>
+/* layout: warehouse floor — level bar, top-down van (cab at top, doors at bottom) beside the parcel tray, status meters, unload report */
+:root{
+  --floor:#e9e5dc; --ink:#22211f; --dim:#6f6a60; --van:#ffffff; --line:#c9c2b4; --deck:#d9d3c6;
+  --s1:#ff7a2f; --s2:#1fa7a0; --s3:#7a5cd6; --ok:#1f8a4c; --bad:#d6332b; --sel:#ffd23a;
+  --disp:"Barlow Condensed", "Arial Narrow", sans-serif; --body:"Barlow", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--floor:#1c1b19;--ink:#f1ede4;--dim:#a8a195;--van:#2a2825;--line:#4a463f;--deck:#34312c;color-scheme:dark}}
+:root[data-theme="dark"]{--floor:#1c1b19;--ink:#f1ede4;--dim:#a8a195;--van:#2a2825;--line:#4a463f;--deck:#34312c;color-scheme:dark}
+html,body{background:var(--floor);color:var(--ink)}
+[hidden]{display:none!important}
+body{font-family:var(--body);font-size:15px;line-height:1.4;-webkit-tap-highlight-color:transparent;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 28px}
+.wrap{max-width:620px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap}
+h1{font-family:var(--disp);font-weight:800;font-size:clamp(32px,9vw,46px);line-height:.9;margin:0;text-transform:uppercase;letter-spacing:.5px}
+.lvl{font-family:var(--disp);font-weight:600;font-size:18px;color:var(--dim);text-align:right}
+.lvl b{display:block;color:var(--ink);font-size:20px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--dim)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.yard{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start}
+.van{background:var(--van);border:2px solid var(--ink);border-radius:26px 26px 6px 6px;padding:34px 8px 8px;position:relative;margin-bottom:24px}
+.van::before{content:"KABINA";position:absolute;top:8px;left:0;right:0;text-align:center;font-family:var(--disp);font-weight:600;font-size:13px;letter-spacing:.15em;color:var(--dim)}
+.van::after{content:"DRZWI ▼";position:absolute;bottom:-22px;left:0;right:0;text-align:center;font-family:var(--disp);font-weight:600;font-size:13px;letter-spacing:.15em;color:var(--dim)}
+.deck{position:relative;width:calc(var(--c)*4);height:calc(var(--c)*8);background:var(--deck);
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:var(--c) var(--c)}
+.cell{position:absolute;width:var(--c);height:var(--c);cursor:pointer}
+.it{position:absolute;box-sizing:border-box;border:2px solid rgba(0,0,0,.35);border-radius:5px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-family:var(--disp);font-weight:800;color:#fff;line-height:1;cursor:pointer;text-shadow:0 1px 0 rgba(0,0,0,.3);user-select:none}
+.it small{font-family:var(--body);font-weight:600;font-size:11px;opacity:.9}
+.it.s1{background:var(--s1)}.it.s2{background:var(--s2)}.it.s3{background:var(--s3)}
+.it.pal{background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 4px,transparent 4px 14px)}
+.it.sel{outline:3px solid var(--sel);outline-offset:1px}
+.it.blocked{outline:3px solid var(--bad);outline-offset:1px;animation:sh .4s 2}
+@keyframes sh{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.tray{display:flex;flex-direction:column;gap:8px;min-width:0}
+.tray h2{font-family:var(--disp);font-weight:800;font-size:18px;margin:0;text-transform:uppercase;letter-spacing:.05em}
+.pile{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;min-height:60px}
+.pile .it{position:relative}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button{font-family:var(--disp);font-weight:800;font-size:17px;letter-spacing:.04em;text-transform:uppercase;border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:8px;padding:8px 14px;min-height:44px;cursor:pointer}
+button.go{background:var(--ink);color:var(--floor)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,.it:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
+.meters{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.m{font-size:13px;color:var(--dim)}
+.m b{color:var(--ink);font-variant-numeric:tabular-nums}
+.bar{height:8px;background:var(--deck);border-radius:4px;margin-top:4px;position:relative;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--ok)}
+.bar i.bad{background:var(--bad)}
+.bar u{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink)}
+.msg{background:var(--van);border:2px solid var(--ink);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.msg p{margin:0}
+.stars{font-size:26px;letter-spacing:4px;color:#e0a400}
+.hint{font-size:13px;color:var(--dim)}
+@media (max-width:420px){.yard{gap:10px}.van{padding:30px 6px 6px}}
+</style>
+
+<div class="wrap">
+  <header><h1>Załadunek</h1><div class="lvl" id="lvl"></div></header>
+  <div class="legend"><span><i style="background:var(--s1)"></i>1. rozładunek</span><span><i style="background:var(--s2)"></i>2. rozładunek</span><span><i style="background:var(--s3)"></i>3. rozładunek</span></div>
+  <div class="yard">
+    <div class="van"><div class="deck" id="deck"></div></div>
+    <div class="tray">
+      <h2>Na rampie</h2>
+      <div class="pile" id="pile"></div>
+      <div class="btns"><button id="rot" type="button">Obróć</button><button id="reset" type="button">Rozładuj wszystko</button></div>
+      <p class="hint" id="tip">Stuknij paczkę na rampie, potem pole na pace. Paczka ląduje lewym górnym rogiem w tym polu. Stuknięcie paczki na pace zdejmuje ją z powrotem.</p>
+    </div>
+  </div>
+  <div class="meters">
+    <div class="m">Ładunek <b id="kg"></b><div class="bar"><i id="kgBar"></i></div></div>
+    <div class="m">Środek ciężkości <b id="com"></b><div class="bar"><i id="comBar"></i><u id="comLim"></u></div></div>
+  </div>
+  <div class="btns"><button class="go" id="drive" type="button">Ruszamy</button><button id="next" type="button" hidden>Następny kurs →</button></div>
+  <div class="msg" id="msg" hidden></div>
+</div>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const W=4,H=8,COM_MAX=3.3,PAYLOAD=1150;
+// [szerokość, długość, numer rozładunku, kg]; każdy poziom sprawdzony solverem
+const LEVELS=[
+ {name:'Rozgrzewka pod Opolem',items:[[2,2,2,180],[2,2,1,140],[1,2,1,40],[1,2,2,45],[1,1,1,15],[1,1,2,20]]},
+ {name:'Trzy adresy, jedna paka',items:[[2,2,3,260],[2,2,2,200],[2,2,1,150],[1,2,1,50],[1,2,2,40],[1,3,3,70],[1,1,2,20],[1,1,1,15]]},
+ {name:'Rury do Lipska',items:[[2,2,1,220],[2,2,2,240],[2,2,3,250],[1,3,1,60],[1,3,2,55],[1,3,3,65],[1,2,3,40],[1,1,2,25],[1,1,1,20]]},
+ {name:'Ciężko na pierwszy rozładunek',items:[[2,2,1,340],[2,2,1,300],[2,2,3,90],[2,2,2,80],[1,2,2,30],[1,2,3,35],[1,1,3,15],[1,1,2,15]]},
+ {name:'Pełna paka do Brna',items:[[2,2,1,200],[2,2,2,210],[2,2,3,190],[2,2,2,160],[1,3,3,60],[1,3,1,50],[1,2,1,40],[1,2,3,35],[1,1,1,15],[1,1,2,15],[1,1,3,20],[1,1,2,15]]},
+ {name:'Ostatni kurs przed weekendem',items:[[2,2,3,300],[2,2,1,280],[2,2,2,150],[2,2,1,120],[1,3,2,70],[1,3,3,60],[1,2,1,45],[1,2,2,40],[1,2,3,30],[1,1,1,10],[1,1,3,15]]}];
+const NAMES={'2x2':'paleta','1x3':'rury','1x2':'karton','1x1':'paczka'};
+let L=0,items=[],sel=null,done={};
+try{done=JSON.parse(localStorage.getItem('zal-done')||'{}');}catch(e){}
+function cellPx(){const vw=Math.min(innerWidth,620)-32;return Math.max(30,Math.min(52,Math.floor(vw*.46/4)));}
+function load(i){L=i;sel=null;items=LEVELS[i].items.map((a,k)=>({k,w:a[0],h:a[1],s:a[2],kg:a[3],r:null,c:null}));$('msg').hidden=true;$('next').hidden=true;render();}
+const placed=()=>items.filter(it=>it.r!==null);
+function occ(){const g=Array.from({length:H},()=>Array(W).fill(null));for(const it of placed())for(let y=it.r;y<it.r+it.h;y++)for(let x=it.c;x<it.c+it.w;x++)g[y][x]=it;return g;}
+function comRow(){const p=placed();const t=p.reduce((a,b)=>a+b.kg,0);return t?p.reduce((a,b)=>a+b.kg*(b.r+b.h/2),0)/t:0;}
+function itemEl(it,cp,onDeck){const e=document.createElement('div');const type=NAMES[Math.min(it.w,it.h)+'x'+Math.max(it.w,it.h)]||'paczka';
+ e.className=`it s${it.s}${type==='paleta'?' pal':''}${sel===it?' sel':''}`;e.tabIndex=0;e.setAttribute('role','button');
+ e.setAttribute('aria-label',`${type}, ${it.kg} kg, rozładunek ${it.s}`);
+ const sc=onDeck?1:.62;e.style.width=it.w*cp*sc+'px';e.style.height=it.h*cp*sc+'px';
+ if(onDeck){e.style.left=it.c*cp+'px';e.style.top=it.r*cp+'px';}
+ e.style.fontSize=(onDeck?cp*.42:cp*.32)+'px';e.innerHTML=`${it.s}<small>${it.kg} kg</small>`;
+ const act=()=>{if(onDeck){it.r=it.c=null;sel=it;}else sel=sel===it?null:it;$('msg').hidden=true;render();};
+ e.onclick=ev=>{ev.stopPropagation();act();};e.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();act();}};return e;}
+function render(){
+ const cp=cellPx();document.documentElement.style.setProperty('--c',cp+'px');
+ $('lvl').innerHTML=`<b>Kurs ${L+1}/${LEVELS.length}${done[L]?' · '+'★'.repeat(done[L]):''}</b>${LEVELS[L].name}`;
+ const d=$('deck');d.innerHTML='';
+ for(let r=0;r<H;r++)for(let c=0;c<W;c++){const e=document.createElement('div');e.className='cell';e.style.left=c*cp+'px';e.style.top=r*cp+'px';e.onclick=()=>place(r,c);d.appendChild(e);}
+ for(const it of placed())d.appendChild(itemEl(it,cp,true));
+ const p=$('pile');p.innerHTML='';const rest=items.filter(it=>it.r===null);
+ for(const it of rest)p.appendChild(itemEl(it,cp,false));
+ if(!rest.length)p.innerHTML='<span class="hint">Rampa pusta. Wszystko na pace.</span>';
+ const kg=placed().reduce((a,b)=>a+b.kg,0);$('kg').textContent=`${kg} / ${PAYLOAD} kg`;$('kgBar').style.width=Math.min(100,kg/PAYLOAD*100)+'%';
+ const cr=comRow(),pct=cr/H*100,lim=COM_MAX/H*100;$('com').textContent=kg?`${Math.round(pct)}% długości paki (limit ${Math.round(lim)}%)`:'—';
+ $('comBar').style.width=pct+'%';$('comBar').className=pct>lim?'bad':'';$('comLim').style.left=lim+'%';
+ $('drive').disabled=items.some(it=>it.r===null);$('rot').disabled=!sel||sel.w===sel.h;
+}
+function place(r,c){
+ if(!sel){return;}
+ const g=occ();if(r+sel.h>H||c+sel.w>W){flash('Nie wejdzie: wystaje poza pakę. Spróbuj obrócić albo przesunąć.');return;}
+ for(let y=r;y<r+sel.h;y++)for(let x=c;x<c+sel.w;x++)if(g[y][x]&&g[y][x]!==sel){flash('Tam już coś stoi.');return;}
+ sel.r=r;sel.c=c;sel=null;$('msg').hidden=true;render();
+}
+function flash(t){const m=$('msg');m.hidden=false;m.innerHTML=`<p>${t}</p>`;}
+$('rot').onclick=()=>{if(!sel)return;[sel.w,sel.h]=[sel.h,sel.w];render();};
+$('reset').onclick=()=>{items.forEach(it=>it.r=it.c=null);sel=null;$('msg').hidden=true;render();};
+$('drive').onclick=()=>{
+ const g=occ(),blocked=new Set();
+ for(const it of placed())for(let y=it.r;y<it.r+it.h;y++)for(let x=it.c;x<it.c+it.w;x++)for(let yy=y+1;yy<H;yy++){const b=g[yy][x];if(b&&b.s>it.s)blocked.add(it);}
+ const cr=comRow(),comOk=cr<=COM_MAX;
+ let stars=3;if(blocked.size)stars=Math.max(0,3-blocked.size);if(!comOk)stars=Math.max(0,stars-1);
+ const lines=[];
+ if(blocked.size){const byStop=[...blocked].map(b=>b.s).sort();lines.push(`Na ${byStop[0]}. rozładunku trzeba przełożyć ${blocked.size===1?'jedną paczkę':blocked.size+' paczki'}, bo zasłania je towar na późniejszy adres. Klient patrzy na zegarek, ty na sufit.`);}
+ else lines.push('Każdy rozładunek idzie gładko: drzwi, paczka, podpis, jedziemy.');
+ lines.push(comOk?'Ciężar przy kabinie, tył nie siada. Bus jedzie prosto.':'Za dużo ciężaru z tyłu. Tylna oś jęczy, przód lekki jak obietnica dyspozytora. Ciężkie paczki przesuń w stronę kabiny.');
+ const m=$('msg');m.hidden=false;m.innerHTML=`<div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>${lines.map(l=>`<p>${l}</p>`).join('')}`;
+ const deckEls=[...document.querySelectorAll('#deck .it')];placed().forEach((it,i)=>{if(blocked.has(it))deckEls[i].classList.add('blocked');});
+ if(stars>(done[L]||0)){done[L]=stars;try{localStorage.setItem('zal-done',JSON.stringify(done));}catch(e){}}
+ $('lvl').innerHTML=`<b>Kurs ${L+1}/${LEVELS.length}${done[L]?' · '+'★'.repeat(done[L]):''}</b>${LEVELS[L].name}`;
+ $('next').hidden=false;$('next').textContent=L<LEVELS.length-1?'Następny kurs →':'Od pierwszego kursu';
+ m.scrollIntoView({behavior:'smooth',block:'nearest'});
+};
+$('next').onclick=()=>load(L<LEVELS.length-1?L+1:0);
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(render,120);});
+load(0);
+})();
+</script>
