@@ -1,0 +1,128 @@
+<title>Kronika Nitro</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Source+Sans+3:wght@400;600&family=Share+Tech+Mono&display=swap">
+<style>
+/* layout: VHS tape archive — tape-label header, scrubber of years, chronological "tape counter" entries, 83-week streak strip, quiz */
+:root{
+  --bg:#0d0d10; --case:#17171c; --label:#f3efe4; --labelInk:#1b1b1f; --fg:#ecebe6; --dim:#9a98a3; --red:#e0262b; --gold:#e8b84a; --line:#2a2a33; --ok:#4fd17a;
+  --disp:"Oswald", Impact, sans-serif; --body:"Source Sans 3", system-ui, sans-serif; --mono:"Share Tech Mono", ui-monospace, monospace;
+  color-scheme:dark;
+}
+html,body{background:var(--bg);color:var(--fg)}
+[hidden]{display:none!important}
+body{font-family:var(--body);font-size:17px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 36px}
+.wrap{max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.tape{background:var(--case);border-radius:10px;padding:14px;border:1px solid var(--line)}
+.label{background:var(--label);color:var(--labelInk);border-radius:4px;padding:14px 16px 12px;position:relative;
+  background-image:repeating-linear-gradient(0deg,transparent 0 27px,rgba(27,27,31,.12) 27px 28px)}
+.label .rec{position:absolute;bottom:8px;right:12px;font-family:var(--mono);font-size:13px;color:var(--red)}
+.label h1{font-family:var(--disp);font-weight:700;font-size:clamp(34px,10vw,58px);line-height:.95;margin:0;text-transform:uppercase;letter-spacing:.5px}
+.label p{margin:6px 0 0;font-family:var(--mono);font-size:14px;padding-right:6.5em}
+.reels{display:flex;justify-content:space-between;margin-top:12px;padding:0 18%}
+.reel{width:44px;height:44px;border-radius:50%;border:6px solid #2e2e36;background:radial-gradient(#0d0d10 30%,#3a3a44 31% 40%,#0d0d10 41%);animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.intro{margin:0;color:#cfcdc6;max-width:62ch}
+.years{display:flex;gap:6px;flex-wrap:wrap;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:8px 0;z-index:3}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.years a{font-family:var(--mono);font-size:14px;color:var(--fg);text-decoration:none;border:1px solid var(--line);border-radius:4px;padding:4px 9px}
+.years a:hover,.years a:focus-visible{border-color:var(--gold);outline:none}
+.entry{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:4px 14px;border-top:1px solid var(--line);padding-top:14px;scroll-margin-top:64px}
+.ctr{font-family:var(--mono);color:var(--gold);font-size:15px;line-height:1.3}
+.ctr span{display:block;color:var(--dim);font-size:12px}
+.entry h2{font-family:var(--disp);font-weight:700;font-size:clamp(21px,5.5vw,27px);line-height:1.1;margin:0 0 4px;text-transform:uppercase;letter-spacing:.3px;text-wrap:balance}
+.entry p{margin:0;color:#d6d4cd;max-width:62ch}
+.entry .why{margin-top:6px;font-size:15px;color:var(--dim)}
+.entry .why b{color:var(--fg);font-weight:600}
+.entry.big h2{color:var(--red)}
+.streak{background:var(--case);border:1px solid var(--line);border-radius:8px;padding:14px}
+.streak h3{font-family:var(--disp);font-size:22px;margin:0 0 4px;text-transform:uppercase}
+.streak p{margin:0 0 10px;color:#cfcdc6;font-size:15px}
+.weeks{display:grid;grid-template-columns:repeat(21,minmax(0,1fr));gap:3px}
+.weeks i{aspect-ratio:1;background:var(--red);border-radius:1px;opacity:0;transform:scale(.4);transition:opacity .25s,transform .25s}
+.weeks i.on{opacity:1;transform:scale(1)}
+.wk{font-family:var(--mono);font-size:28px;color:var(--red);margin-top:8px}
+.quiz{background:var(--case);border:1px solid var(--line);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.quiz h3{font-family:var(--disp);font-size:24px;margin:0;text-transform:uppercase}
+.q p{margin:0 0 6px;font-weight:600}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opts button{font-family:var(--body);font-size:16px;text-align:left;background:transparent;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:9px 12px;min-height:44px;cursor:pointer}
+.opts button:hover:not(:disabled){border-color:var(--gold)}
+.opts button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.opts button.right{border-color:var(--ok);color:var(--ok)}
+.opts button.wrong{border-color:var(--red);color:var(--red)}
+.score{font-family:var(--mono);font-size:18px;color:var(--gold)}
+.foot{font-size:13px;color:var(--dim);margin:0}
+@media (prefers-reduced-motion:reduce){.reel{animation:none}.weeks i{transition:none}}
+</style>
+
+<div class="wrap">
+  <div class="tape">
+    <div class="label"><span class="rec">● REC · SP</span><h1>Kronika Nitro</h1><p>WCW 1988–1997 · taśma z kolekcji, nie przewijać w trakcie</p></div>
+    <div class="reels"><div class="reel"></div><div class="reel"></div></div>
+  </div>
+  <p class="intro">Jak telewizyjna federacja z Atlanty w kilka lat przeszła od dotowanego dodatku do kanału kablowego do wygrywania z WWF tydzień po tygodniu. Jedenaście momentów, licznik taśmy i quiz na końcu.</p>
+
+  <nav class="years" aria-label="Lata"><a href="#y1988">1988</a><a href="#y1994">1994</a><a href="#y1995">1995</a><a href="#y1996">1996</a><a href="#y1997">1997</a><a href="#quiz">Quiz</a></nav>
+
+  <div id="list"></div>
+
+  <section class="streak" id="streak">
+    <h3>83 tygodnie</h3>
+    <p>Tyle poniedziałków z rzędu, według najczęściej podawanych zestawień, Nitro miało wyższą oglądalność niż Raw: od czerwca 1996 do kwietnia 1998. Każdy kwadrat to jeden tydzień.</p>
+    <div class="weeks" id="weeks"></div>
+    <div class="wk" id="wk">0 / 83</div>
+  </section>
+
+  <section class="quiz" id="quiz">
+    <h3>Quiz z taśmy</h3>
+    <div id="qs"></div>
+    <div class="score" id="score">Wynik: 0 / 5</div>
+  </section>
+
+  <p class="foot">Opracowanie z pamięci na podstawie powszechnie znanej historii wrestlingu. Daty dzienne podaję tylko tam, gdzie jestem ich pewien; reszta to miesiąc albo rok. Nazwy własne należą do ich właścicieli; to strona fanowska, niepowiązana z żadną federacją.</p>
+</div>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const E=[
+ {id:'y1988',d:'listopad 1988',c:'0:00:00',t:'Ted Turner kupuje Crockettów',p:'Jim Crockett Promotions, federacja z Karoliny Północnej z tradycją NWA, jest zadłużona. Ted Turner, właściciel kanałów TBS i TNT, kupuje ją. Tak powstaje World Championship Wrestling.',w:'<b>Dlaczego ważne:</b> od teraz za wrestlingiem stoi koncern telewizyjny, a nie rodzinny biznes. Pieniądze przestają być problemem, za to pojawia się nowy: korporacyjne zarządzanie.'},
+ {id:'',d:'lata 1989–1993',c:'0:14:20',t:'Dużo pieniędzy, mało kierunku',p:'WCW ma Rica Flaira, Stinga i świetnych zawodników z zaplecza, ale prezesi zmieniają się często, a federacja przynosi straty. W tle WWF Vince’a McMahona rządzi rynkiem.',w:'<b>Lekcja:</b> sam budżet nie robi marki. Brakuje jednej osoby, która wie, czego chce.'},
+ {id:'y1994',d:'1993–1994',c:'0:27:05',t:'Eric Bischoff przejmuje stery',p:'Były komentator awansuje na szefa WCW. Ma niewielkie doświadczenie w zarządzaniu i dużą ambicję, by pobić WWF.',w:'<b>Styl:</b> myśli jak producent telewizyjny, nie jak promotor z lat 80.'},
+ {id:'',d:'lipiec 1994',c:'0:31:40',t:'Hulk Hogan w WCW',p:'Największa gwiazda lat 80. podpisuje kontrakt z WCW. Na gali Bash at the Beach 1994 Hogan pokonuje Rica Flaira i zdobywa pas mistrzowski.',w:'<b>Efekt:</b> WCW ma nazwisko znane każdemu. Starsi fani narzekają, że to powtórka z WWF sprzed dekady.'},
+ {id:'y1995',d:'4 września 1995',c:'0:42:10',t:'Pierwsze Monday Nitro',p:'Bischoff przekonuje Turnera do programu na żywo w poniedziałki, w tym samym czasie co Raw. Pierwszy odcinek nadawany jest z centrum handlowego Mall of America w Minnesocie. Pojawia się Lex Luger, który jeszcze dzień wcześniej występował dla WWF.',w:'<b>Początek wojny:</b> dwie federacje, ten sam wieczór, jeden pilot w ręku widza.'},
+ {id:'',d:'1995–1996',c:'0:48:55',t:'Spoilery na antenie',p:'Raw bywa nagrywane z wyprzedzeniem, Nitro idzie na żywo. Bischoff zaczyna zdradzać na antenie wyniki nagranych odcinków konkurencji.',w:'<b>Ocena:</b> skuteczne i bezczelne. Dziś to podręcznikowy przykład agresywnego marketingu.'},
+ {id:'y1996',d:'maj–czerwiec 1996',c:'0:55:30',t:'Wchodzą Hall i Nash',p:'Scott Hall pojawia się na Nitro pod koniec maja 1996, kilka tygodni później dołącza Kevin Nash. Obaj przyszli prosto z WWF. Fabuła brzmi jak inwazja z zewnątrz, a widzowie przez chwilę nie wiedzą, co jest scenariuszem.',w:'<b>Klucz:</b> zatarta granica między fikcją a rzeczywistością. Tego wcześniej w telewizji nie było.'},
+ {id:'',d:'7 lipca 1996',c:'1:02:45',t:'Hogan przechodzi na złą stronę',p:'Na gali Bash at the Beach w Daytona Beach Hulk Hogan, odwieczny bohater, dołącza do Halla i Nasha. Rodzi się nWo. Publika rzuca na ring śmieci.',w:'<b>Moment kariery:</b> po latach jako dobry wujek Hogan zostaje najlepszym złoczyńcą w branży. Czarno-białe koszulki nWo sprzedają się masowo.',big:true},
+ {id:'',d:'1996–1997',c:'1:11:15',t:'Cruiserweights',p:'W środku programu WCW stawia na lekkich, szybkich zawodników z Meksyku, Japonii i USA. Rey Mysterio Jr., Eddie Guerrero, Chris Jericho, Dean Malenko. Ich walki często kradną show gwiazdom z main eventu.',w:'<b>Dziedzictwo:</b> wielu z nich zostało później największymi nazwiskami branży.'},
+ {id:'y1997',d:'1996–1997',c:'1:19:50',t:'Sting na krokwiach',p:'Sting zmienia wizerunek: biało-czarny makijaż, czarny płaszcz, kij baseballowy. Przez ponad rok prawie nie walczy i nie mówi. Siedzi pod sufitem hali i patrzy.',w:'<b>Narracja:</b> cała federacja buduje jedną walkę przez ponad rok. Dziś mało kto ma do tego cierpliwość.'},
+ {id:'',d:'28 grudnia 1997',c:'1:28:00',t:'Starrcade 1997: Sting kontra Hogan',p:'Najbardziej wyczekiwana walka w historii WCW i najlepiej sprzedająca się gala federacji. Zakończenie jest zamieszaniem: kontrowersyjne liczenie, interwencja Breta Harta, walka wznowiona. Sting wygrywa pas, ale fani wychodzą skołowani.',w:'<b>Punkt zwrotny:</b> wielu historyków uważa to za szczyt, po którym zaczyna się powolny upadek WCW. Ale to już temat na inną taśmę.',big:true}];
+$('list').innerHTML=E.map(e=>`<article class="entry${e.big?' big':''}"${e.id?` id="${e.id}"`:''}><div class="ctr">${e.c}<span>${e.d}</span></div><div><h2>${e.t}</h2><p>${e.p}</p><p class="why">${e.w}</p></div></article>`).join('');
+$('list').style.cssText='display:flex;flex-direction:column;gap:18px';
+
+// 83 tygodnie
+const wk=$('weeks');wk.innerHTML=Array.from({length:83},()=>'<i></i>').join('');
+let filled=false;const fill=()=>{if(filled)return;filled=true;const cells=[...wk.children];const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ cells.forEach((c,i)=>setTimeout(()=>{c.classList.add('on');$('wk').textContent=(i+1)+' / 83';},reduce?0:i*25));};
+if('IntersectionObserver' in window){new IntersectionObserver((en,o)=>{if(en[0].isIntersecting){fill();o.disconnect();}},{threshold:.3}).observe($('streak'));}else fill();
+// stan spoczynkowy bez animacji: jeśli przewijanie nie nastąpi w 4 s, pokaż wszystko
+setTimeout(()=>{if(!filled){[...wk.children].forEach(c=>c.classList.add('on'));$('wk').textContent='83 / 83';filled=true;}},4000);
+
+// quiz
+const Q=[
+ {q:'Gdzie nadano pierwsze Monday Nitro?',o:['Hala w Atlancie','Centrum handlowe Mall of America','Studio Disneya na Florydzie'],a:1},
+ {q:'Kto dołączył do Halla i Nasha na Bash at the Beach 1996?',o:['Ric Flair','Sting','Hulk Hogan'],a:2},
+ {q:'Kto kupił federację Jima Crocketta w 1988?',o:['Ted Turner','Vince McMahon','Eric Bischoff'],a:0},
+ {q:'Ile tygodni z rzędu Nitro według popularnych zestawień wygrywało z Raw?',o:['52','83','104'],a:1},
+ {q:'Kto spędził ponad rok na krokwiach, czekając na Hogana?',o:['Lex Luger','Sting','Kevin Nash'],a:1}];
+let pts=0,answered=0;
+$('qs').innerHTML=Q.map((x,i)=>`<div class="q"><p>${i+1}. ${x.q}</p><div class="opts" data-q="${i}">${x.o.map((o,k)=>`<button type="button" data-k="${k}">${o}</button>`).join('')}</div></div>`).join('');
+$('qs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const box=b.parentElement,i=+box.dataset.q,k=+b.dataset.k;
+ if(box.dataset.done)return;box.dataset.done=1;answered++;
+ [...box.children].forEach((x,j)=>{x.disabled=true;if(j===Q[i].a)x.classList.add('right');});
+ if(k===Q[i].a)pts++;else b.classList.add('wrong');
+ $('score').textContent=`Wynik: ${pts} / 5`+(answered===5?(pts===5?' · Pas mistrzowski. Bez kontrowersyjnego liczenia.':pts>=3?' · Solidny midcard. Na main event jeszcze trochę.':' · Do powtórki. Taśmę można przewinąć.'):'');});
+})();
+</script>
