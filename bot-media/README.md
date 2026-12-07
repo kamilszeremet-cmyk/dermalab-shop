@@ -19,5 +19,6 @@ Kolekcja online (wszystkie linki): https://claude.ai/artifact/Hkd39ZNXQ6C387geNc
 | 10 | Wojna Konsol | strategia ekonomiczna (HTML, styl DOS) | fikcyjny producent konsol z Opola, 1990–1995, generacje 8/16/32-bit, budżet, cena, premiery | 2026-11-28 |
 | 11 | Załadunek | łamigłówka logiczna (HTML) | pakowanie busa pod kolejność rozładunków i środek ciężkości, 6 poziomów sprawdzonych solverem | 2026-12-01 |
 | 12 | Kronika Nitro | interaktywna kronika + quiz (HTML) | WCW 1988–1997: Turner, Nitro, nWo, cruiserweights, Sting, Starrcade 97, 83 tygodnie | 2026-12-04 |
+| 13 | Zegar Sesji XAU | narzędzie na żywo (HTML/SVG) | killzone'y ICT i sesje w czasie polskim, odliczanie, obsługa zmiany czasu i weekendu | 2026-12-07 |
 
 ## Pomysły na kolejne (niewykorzystane)

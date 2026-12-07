@@ -1,0 +1,121 @@
+<title>Zegar Sesji XAU</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* layout: trading-desk instrument — status line, 24h dial in Polish time, "now / next" readout, session table in both time zones */
+:root{
+  --bg:#f3f1ea; --panel:#ffffff; --fg:#1d1c19; --dim:#6e6a60; --line:#ddd8cc;
+  --asia:#7a8bd6; --lon:#2f9e8f; --ny:#d9772b; --kz:#c9a227; --hand:#c2362b; --off:#b8b2a4;
+  --disp:"Space Grotesk", system-ui, sans-serif; --mono:"JetBrains Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#121310;--panel:#1b1c18;--fg:#efece4;--dim:#a39f94;--line:#2f302a;--off:#4a4a43;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121310;--panel:#1b1c18;--fg:#efece4;--dim:#a39f94;--line:#2f302a;--off:#4a4a43;color-scheme:dark}
+html,body{background:var(--bg);color:var(--fg)}
+[hidden]{display:none!important}
+body{font-family:var(--disp);font-size:15px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 30px}
+.wrap{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap}
+h1{font-size:clamp(26px,7vw,36px);line-height:1;margin:0;letter-spacing:-.5px}
+.clocks{font-family:var(--mono);font-size:13px;color:var(--dim);text-align:right;font-variant-numeric:tabular-nums}
+.clocks b{display:block;font-size:22px;color:var(--fg);font-weight:600}
+.status{border-radius:8px;padding:10px 12px;background:var(--panel);border:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.pill{font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.05em;padding:3px 9px;border-radius:99px;text-transform:uppercase}
+.pill.open{background:var(--lon);color:#fff}.pill.closed{background:var(--off);color:var(--fg)}
+.dialbox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center}
+svg{width:100%;height:auto;display:block}
+.readout{display:flex;flex-direction:column;gap:10px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.card small{display:block;font-family:var(--mono);font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.08em}
+.card b{display:block;font-size:20px;line-height:1.2}
+.card .cd{font-family:var(--mono);font-size:26px;font-weight:600;font-variant-numeric:tabular-nums}
+.card p{margin:4px 0 0;font-size:13px;color:var(--dim)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-family:var(--mono);font-weight:400;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);text-align:left;padding:4px 6px}
+td{padding:7px 6px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+td.t{font-family:var(--mono);white-space:nowrap}
+tr.now td{background:color-mix(in srgb,var(--kz) 16%,transparent)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.tscroll{overflow-x:auto}
+.note{font-size:13px;color:var(--dim);margin:0;max-width:64ch}
+@media (max-width:520px){.dialbox{grid-template-columns:1fr}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div><h1>Zegar Sesji XAU</h1><div class="note">Killzone’y ICT i sesje w czasie polskim</div></div>
+    <div class="clocks"><b id="pl">--:--</b>Polska · NY <span id="ny">--:--</span></div>
+  </header>
+  <div class="status"><span id="statusTxt">Liczę…</span><span class="pill" id="pill">—</span></div>
+  <div class="dialbox">
+    <svg id="dial" viewBox="0 0 300 300" role="img" aria-label="Tarcza 24-godzinna z sesjami w czasie polskim"></svg>
+    <div class="readout">
+      <div class="card"><small>Teraz</small><b id="nowName">—</b><p id="nowTip"></p></div>
+      <div class="card"><small>Następne</small><b id="nextName">—</b><div class="cd" id="cd">--:--:--</div><p id="nextAt"></p></div>
+    </div>
+  </div>
+  <div class="card tscroll"><table><thead><tr><th>Okno</th><th>Polska</th><th>Nowy Jork</th></tr></thead><tbody id="tbl"></tbody></table></div>
+  <p class="note">Godziny killzone’ów to konwencja ICT liczona w czasie nowojorskim. Strona przelicza je na czas polski na bieżąco, więc sama obsługuje zmianę czasu w obu krajach, także w tygodniach, gdy USA i Europa przestawiają zegarki w różne dni. Rynek złota traktuję jako zamknięty od piątku 17:00 do niedzieli 18:00 czasu NY; święta i przerwy u konkretnego brokera mogą się różnić. Narzędzie do obserwacji, nie sygnał.</p>
+</div>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+// okna w czasie NY [start, koniec) w godzinach; kz = killzone
+const Z=[
+ {n:'Sesja azjatycka',s:19,e:28,col:'--asia',ring:0,tip:'Zwykle spokojnie. Zakres Azji to płynność, po którą Londyn często sięga.'},
+ {n:'Sesja londyńska',s:3,e:12,col:'--lon',ring:0},
+ {n:'Sesja nowojorska',s:8,e:17,col:'--ny',ring:1},
+ {n:'Asian Killzone',s:20,e:24,col:'--asia',ring:2,kz:1,tip:'Budowa zakresu. Zaznacz szczyt i dołek Azji.'},
+ {n:'London Open Killzone',s:2,e:5,col:'--lon',ring:2,kz:1,tip:'Szukaj sweepu Asia High albo Low i wypierania.'},
+ {n:'NY AM Killzone',s:7,e:10,col:'--ny',ring:2,kz:1,tip:'O 8:30 NY bywają dane makro. Złoto lubi wtedy fałszywy pierwszy ruch.'},
+ {n:'London Close',s:10,e:12,col:'--kz',ring:2,kz:1,tip:'Realizacja zysków z Londynu, częste cofnięcia.'}];
+const MARKS=[{n:'Północ NY (midnight open)',h:0},{n:'Otwarcie COMEX złota',h:8+20/60},{n:'Dane makro USA',h:8.5}];
+const fmtParts=(tz,d)=>{const p=new Intl.DateTimeFormat('en-GB',{timeZone:tz,hourCycle:'h23',weekday:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(d);const o={};p.forEach(x=>o[x.type]=x.value);return o;};
+const hh=h=>{h=((h%24)+24)%24;const H=Math.floor(h),M=Math.round((h-H)*60);return String(H+(M===60?1:0)).padStart(2,'0')+':'+String(M%60).padStart(2,'0');};
+const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function state(d=new Date()){
+ const ny=fmtParts('America/New_York',d),pl=fmtParts('Europe/Warsaw',d);
+ const nyH=+ny.hour+ny.minute/60+ny.second/3600,plH=+pl.hour+pl.minute/60+pl.second/3600;
+ let off=Math.round((plH-nyH)*4)/4;off=((off%24)+24)%24;if(off>12)off-=24;
+ return{d,ny,pl,nyH,plH,off,wd:WD.indexOf(ny.weekday)};}
+function inZone(z,h){const s=z.s,e=z.e;return e>24?(h>=s||h<e-24):(h>=s&&h<e);}
+function closed(st){const w=st.wd,h=st.nyH;return w===6||(w===5&&h>=17)||(w===0&&h<18);}
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function arc(cx,cy,r,a0,a1){const p=a=>[cx+r*Math.sin(a),cy-r*Math.cos(a)];const [x0,y0]=p(a0),[x1,y1]=p(a1);const large=(a1-a0)%(2*Math.PI)>Math.PI?1:0;return `M${x0} ${y0} A${r} ${r} 0 ${large} 1 ${x1} ${y1}`;}
+function drawDial(st){
+ const A=h=>(((h%24)+24)%24)/24*2*Math.PI;let s='';
+ const R=[128,112,94];
+ s+=`<circle cx="150" cy="150" r="140" fill="none" stroke="${css('--line')}" stroke-width="1"/>`;
+ for(let h=0;h<24;h++){const a=A(h),r1=140,r2=h%6?134:128;s+=`<line x1="${150+r1*Math.sin(a)}" y1="${150-r1*Math.cos(a)}" x2="${150+r2*Math.sin(a)}" y2="${150-r2*Math.cos(a)}" stroke="${css('--dim')}" stroke-width="${h%6?1:2}"/>`;
+  if(h%3===0){const rr=60;s+=`<text x="${150+rr*Math.sin(a)}" y="${150-rr*Math.cos(a)+4}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="${css('--dim')}">${String(h).padStart(2,'0')}</text>`;}}
+ for(const z of Z){const a0=A(z.s+st.off),a1=A(z.e+st.off)+(z.e-z.s>=24?-.001:0);let a1b=a1<=a0?a1+2*Math.PI:a1;
+  s+=`<path d="${arc(150,150,R[z.ring],a0,a1b)}" fill="none" stroke="${css(z.col)}" stroke-width="${z.kz?14:9}" stroke-linecap="butt" opacity="${z.kz?1:.55}"/>`;}
+ for(const m of MARKS){const a=A(m.h+st.off);s+=`<circle cx="${150+80*Math.sin(a)}" cy="${150-80*Math.cos(a)}" r="3" fill="${css('--fg')}"/>`;}
+ const a=A(st.plH);s+=`<line x1="150" y1="150" x2="${150+142*Math.sin(a)}" y2="${150-142*Math.cos(a)}" stroke="${css('--hand')}" stroke-width="3" stroke-linecap="round"/><circle cx="150" cy="150" r="5" fill="${css('--hand')}"/>`;
+ s+=`<text x="150" y="182" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="11" fill="${css('--dim')}">czas polski</text>`;
+ $('dial').innerHTML=s;}
+function tick(){
+ const st=state();$('pl').textContent=`${st.pl.hour}:${st.pl.minute}:${st.pl.second}`;$('ny').textContent=`${st.ny.hour}:${st.ny.minute}`;
+ const isClosed=closed(st);$('pill').textContent=isClosed?'rynek zamknięty':'rynek otwarty';$('pill').className='pill '+(isClosed?'closed':'open');
+ const kzNow=Z.filter(z=>z.kz&&inZone(z,st.nyH)),sesNow=Z.filter(z=>!z.kz&&inZone(z,st.nyH));
+ $('statusTxt').textContent=isClosed?'Weekend na złocie. Wykres stoi, kawa może dalej.':(sesNow.length?'Trwa: '+sesNow.map(z=>z.n.replace('Sesja ','')).join(' + '):'Między sesjami');
+ if(isClosed){$('nowName').textContent='Przerwa weekendowa';$('nowTip').textContent='Otwarcie w niedzielę o 18:00 czasu NY, czyli o '+hh(18+st.off)+' czasu polskiego.';}
+ else if(kzNow.length){$('nowName').textContent=kzNow.map(z=>z.n).join(' + ');$('nowTip').textContent=kzNow[0].tip||'';}
+ else{$('nowName').textContent='Poza killzone’ami';$('nowTip').textContent=sesNow.length?'Rynek działa, ale to nie jest główne okno. Dobry moment na zaznaczenie poziomów.':'Cisza. Dobry moment na przerwę.';}
+ // następny killzone
+ let best=null;for(const z of Z.filter(z=>z.kz)){let dt=z.s-st.nyH;if(dt<=0)dt+=24;if(!best||dt<best.dt)best={z,dt};}
+ // pomijaj start wypadający w zamknięciu rynku
+ const startDate=new Date(st.d.getTime()+best.dt*3600e3);
+ $('nextName').textContent=best.z.n;const secs=Math.round(best.dt*3600);
+ $('cd').textContent=[Math.floor(secs/3600),Math.floor(secs%3600/60),secs%60].map(v=>String(v).padStart(2,'0')).join(':');
+ $('nextAt').textContent=`start ${hh(best.z.s+st.off)} czasu polskiego`+(closed(state(new Date(startDate.getTime()+60e3)))?' · wypada w weekend, rynek zamknięty':'');
+ // tabela
+ $('tbl').innerHTML=[...Z.filter(z=>z.kz),...Z.filter(z=>!z.kz)].map(z=>`<tr class="${inZone(z,st.nyH)&&!isClosed&&z.kz?'now':''}"><td><span class="sw" style="background:var(${z.col})"></span>${z.n}</td><td class="t">${hh(z.s+st.off)}–${hh(z.e+st.off)}</td><td class="t">${hh(z.s)}–${hh(z.e)}</td></tr>`).join('')+
+  MARKS.map(m=>`<tr><td>• ${m.n}</td><td class="t">${hh(m.h+st.off)}</td><td class="t">${hh(m.h)}</td></tr>`).join('');
+ drawDial(st);
+}
+tick();setInterval(tick,1000);
+})();
+</script>
