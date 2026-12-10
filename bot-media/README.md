@@ -20,5 +20,6 @@ Kolekcja online (wszystkie linki): https://claude.ai/artifact/Hkd39ZNXQ6C387geNc
 | 11 | Załadunek | łamigłówka logiczna (HTML) | pakowanie busa pod kolejność rozładunków i środek ciężkości, 6 poziomów sprawdzonych solverem | 2026-12-01 |
 | 12 | Kronika Nitro | interaktywna kronika + quiz (HTML) | WCW 1988–1997: Turner, Nitro, nWo, cruiserweights, Sting, Starrcade 97, 83 tygodnie | 2026-12-04 |
 | 13 | Zegar Sesji XAU | narzędzie na żywo (HTML/SVG) | killzone'y ICT i sesje w czasie polskim, odliczanie, obsługa zmiany czasu i weekendu | 2026-12-07 |
+| 14 | Memo Pojazdy | gra w pary dla 4-latka (HTML) | 12 pojazdów, dźwięki syren i klaksonów, lektor, 3/6/8 par | 2026-12-10 |
 
 ## Pomysły na kolejne (niewykorzystane)
