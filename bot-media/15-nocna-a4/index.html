@@ -1,0 +1,101 @@
+<title>Nocna A4</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
+<style>
+/* layout: one-screen arcade cabinet — HUD strip, 160x240 low-res playfield scaled with nearest-neighbour, two big touch zones */
+:root{--bg:#05060c;--fg:#e8f0ff;--dim:#7d86a8;--y:#ffd23a;--r:#ff4d57;--g:#55ff9b;--px:"Press Start 2P", ui-monospace, monospace;color-scheme:dark}
+html,body{height:100%;background:var(--bg);color:var(--fg)}
+[hidden]{display:none!important}
+body{margin:0;font-family:var(--px);overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+.app{height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:8px;
+  padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px));padding-block:8px}
+.hud{width:100%;max-width:480px;display:flex;justify-content:space-between;font-size:10px;line-height:1.6;color:var(--dim)}
+.hud b{display:block;color:var(--fg);font-size:13px;font-weight:400}
+.screen{position:relative;flex:1 1 auto;min-height:0;aspect-ratio:2/3;max-width:100%;border:3px solid #23283f;border-radius:6px;overflow:hidden}
+canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+.zones{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr}
+.zones div{cursor:pointer}
+.ov{position:absolute;inset:0;background:rgba(5,6,12,.86);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:16px;font-size:10px;line-height:1.8}
+.ov h1{font-size:clamp(18px,6vw,26px);color:var(--y);margin:0;line-height:1.3;text-shadow:3px 3px 0 #b8341b}
+.ov p{margin:0;color:#c9d2f0;max-width:28em}
+.ov button{font-family:var(--px);font-size:13px;background:var(--y);color:#111;border:0;padding:12px 18px;cursor:pointer;box-shadow:0 4px 0 #a87d00}
+.ov button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
+.big{font-size:22px;color:var(--g)}
+</style>
+
+<div class="app">
+  <div class="hud"><div>KM<b id="km">0</b></div><div>ZMĘCZENIE<b id="fat">0%</b></div><div>BUSY<b id="lives">♥♥♥</b></div><div>REKORD<b id="best">0</b></div></div>
+  <div class="screen">
+    <canvas id="cv" width="160" height="240"></canvas>
+    <div class="zones" aria-hidden="true"><div id="zl"></div><div id="zr"></div></div>
+    <div class="ov" id="ov">
+      <h1>NOCNA A4</h1>
+      <p>Opole – Dresden, 2:40 w nocy. Omijaj tiry, pachołki i dziury. Kawa zbija zmęczenie. Przy 100% zmęczenia przychodzi mikrosen.</p>
+      <p>Stuknij lewą albo prawą połowę ekranu, żeby zmienić pas. Na klawiaturze strzałki.</p>
+      <button id="go" type="button">START</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id);const cv=$('cv'),g=cv.getContext('2d');g.imageSmoothingEnabled=false;
+const W=160,H=240,LANES=[40,80,120];
+let st=null,best=0;try{best=+localStorage.getItem('a4-best')||0;}catch(e){}$('best').textContent=best;
+let ac=null;function beep(f,d,type='square',v=.06,f2){if(!ac)return;const t=ac.currentTime,o=ac.createOscillator(),gg=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);gg.gain.setValueAtTime(v,t);gg.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(gg).connect(ac.destination);o.start(t);o.stop(t+d+.02);}
+function reset(){st={lane:1,x:80,km:0,speed:1.6,fat:0,lives:3,items:[],t:0,spawn:0,dash:0,inv:0,shake:0,msg:'',msgT:0,over:false};}
+function spawn(){const r=Math.random();const lane=Math.floor(Math.random()*3);
+ const type=r<.55?'tir':r<.72?'cone':r<.85?'hole':'coffee';
+ if(st.items.some(i=>i.lane===lane&&i.y<40))return;
+ st.items.push({type,lane,y:-40,h:type==='tir'?38:type==='coffee'?10:10,v:type==='tir'?.55:1});}
+function msg(t){st.msg=t;st.msgT=90;}
+function hit(it){
+ if(it.type==='coffee'){st.fat=Math.max(0,st.fat-35);beep(880,.1,'triangle',.08);beep(1320,.12,'triangle',.06);msg(['KAWA Z AUTOMATU','KUBEK JEST!','ESPRESSO, 2 EURO'][Math.floor(Math.random()*3)]);return;}
+ if(st.inv>0)return;st.lives--;st.inv=90;st.shake=14;beep(110,.35,'sawtooth',.1,40);
+ msg(it.type==='tir'?'LUSTERKO TIRA':it.type==='cone'?'PACHOŁEK. BYŁ':'DZIURA. BELGIJSKA');
+ if(st.lives<=0)end();}
+function end(){st.over=true;const km=Math.floor(st.km);if(km>best){best=km;try{localStorage.setItem('a4-best',best);}catch(e){}}$('best').textContent=best;
+ const v=km<30?'Nawet nie dojechałeś do Wrocławia.':km<120?'Wrocław zaliczony. Drezno daleko.':km<260?'Okolice granicy. Görlitz macha.':'Drezno! Automat i tak bez kubków.';
+ const ov=$('ov');ov.hidden=false;ov.innerHTML=`<h1>KONIEC KURSU</h1><div class="big">${km} KM</div><p>${v}</p><button id="go" type="button">JESZCZE RAZ</button>`;$('go').onclick=start;}
+function move(d){if(!st||st.over)return;st.lane=Math.max(0,Math.min(2,st.lane+d));beep(440,.04,'square',.03);}
+function step(){
+ st.t++;st.speed=Math.min(4.2,1.6+st.km/120);st.km+=st.speed*.06;st.fat+=.045+st.speed*.008;st.dash=(st.dash+st.speed*2)%24;
+ if(st.inv>0)st.inv--;if(st.shake>0)st.shake--;if(st.msgT>0)st.msgT--;
+ if(st.fat>=100){st.fat=55;st.lane=Math.floor(Math.random()*3);msg('MIKROSEN!');beep(60,.6,'sine',.12);st.shake=20;}
+ st.spawn-=st.speed;if(st.spawn<=0){spawn();st.spawn=48+Math.random()*40-st.km/20;st.spawn=Math.max(22,st.spawn);}
+ st.x+=(LANES[st.lane]-st.x)*.35;
+ for(const it of st.items){it.y+=st.speed*it.v*2.2;
+  if(!it.done&&Math.abs(LANES[it.lane]-st.x)<16&&it.y+it.h>196&&it.y<226){it.done=true;hit(it);}}
+ st.items=st.items.filter(i=>i.y<H+50&&!(i.done&&i.type==='coffee'));
+}
+function px(x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h);}
+function draw(){
+ const sx=st.shake?(Math.random()*4-2):0;g.save();g.translate(sx,0);
+ px(0,0,W,H,'#0b0d1a');px(16,0,128,H,'#2b2d38');px(14,0,2,H,'#e8e2c4');px(144,0,2,H,'#e8e2c4');
+ for(let y=-24+st.dash;y<H;y+=24){px(59,y,2,12,'#e8e2c4');px(99,y,2,12,'#e8e2c4');}
+ // latarnie
+ for(let y=(st.t*st.speed*1.1)%60-60;y<H;y+=60){px(4,y,3,3,'#ffae5c');px(153,y+30,3,3,'#ffae5c');}
+ for(const it of st.items){const x=LANES[it.lane];
+  if(it.type==='tir'){px(x-11,it.y,22,38,'#d6dbe6');px(x-11,it.y+28,22,10,'#8a95b0');px(x-8,it.y+30,16,5,'#2c3a5a');px(x-11,it.y+35,3,3,'#ff4d57');px(x+8,it.y+35,3,3,'#ff4d57');}
+  else if(it.type==='cone'){px(x-3,it.y,6,10,'#ff7a1a');px(x-3,it.y+4,6,2,'#fff');px(x-5,it.y+9,10,2,'#ff7a1a');}
+  else if(it.type==='hole'){px(x-8,it.y+2,16,6,'#121318');px(x-6,it.y,12,10,'#121318');}
+  else{px(x-4,it.y+1,8,9,'#fff');px(x-3,it.y+3,6,2,'#7a4a22');px(x+4,it.y+3,2,4,'#fff');}}
+ // bus
+ if(!(st.inv>0&&Math.floor(st.inv/5)%2)){const x=st.x;px(x-9,198,18,28,'#ffc928');px(x-7,200,14,7,'#9cc9e6');px(x-9,215,18,3,'#c1440e');px(x-8,197,3,2,'#fff4a8');px(x+5,197,3,2,'#fff4a8');
+  g.fillStyle='rgba(255,244,168,.12)';g.beginPath();g.moveTo(x-8,197);g.lineTo(x+8,197);g.lineTo(x+18,150);g.lineTo(x-18,150);g.fill();}
+ // zmęczenie: winieta
+ if(st.fat>60){g.fillStyle=`rgba(0,0,0,${(st.fat-60)/100})`;g.fillRect(0,0,W,30);g.fillRect(0,H-20,W,20);}
+ if(st.msgT>0){g.fillStyle='#ffd23a';g.font='8px "Press Start 2P", monospace';g.textAlign='center';g.fillText(st.msg,80,40);}
+ g.restore();
+ $('km').textContent=Math.floor(st.km);$('fat').textContent=Math.floor(st.fat)+'%';$('fat').style.color=st.fat>75?'var(--r)':'';$('lives').textContent='♥'.repeat(Math.max(0,st.lives))||'-';
+}
+let last=0,acc=0;function loop(ts){if(!st||st.over){return;}acc+=Math.min(100,ts-(last||ts));last=ts;while(acc>=16.67){step();acc-=16.67;if(st.over)break;}draw();requestAnimationFrame(loop);}
+function start(){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume();}catch(e){}
+ reset();$('ov').hidden=true;last=0;acc=0;draw();requestAnimationFrame(loop);}
+$('go').onclick=start;
+const tap=d=>e=>{e.preventDefault();move(d);};$('zl').addEventListener('pointerdown',tap(-1));$('zr').addEventListener('pointerdown',tap(1));
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')move(-1);if(e.key==='ArrowRight'||e.key==='d')move(1);if((e.key==='Enter'||e.key===' ')&&(!st||st.over)){e.preventDefault();start();}});
+reset();draw();
+})();
+</script>
