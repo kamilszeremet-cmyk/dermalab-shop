@@ -36,6 +36,8 @@ Wszystko siedzi w `kanaly.js`:
 1. dopisz film do `NAGRANIA` (jego id to znaki po `watch?v=`),
 2. dopisz to samo id do wybranego kanału w `KANALY`.
 
+Części jednej całości łączy plus, na przykład `id1+id2`. Lecą wtedy jedna po drugiej.
+
 Filmów usuniętych albo z zablokowanym osadzaniem telewizor nie pokaże. Pomija je sam i przez trzy dni nie próbuje znowu.
 
 ## Zanim puścisz to szerzej

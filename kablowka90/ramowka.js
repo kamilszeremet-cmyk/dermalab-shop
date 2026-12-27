@@ -20,49 +20,59 @@ function losowe(ziarno) {
   };
 }
 
+function potasuj(lista, los) {
+  const w = [...lista];
+  for (let i = w.length - 1; i > 0; i--) {
+    const j = Math.floor(los() * (i + 1));
+    [w[i], w[j]] = [w[j], w[i]];
+  }
+  return w;
+}
+
 export class Ramowka {
-  /** @param {string} klucz  @param {{id:string, dl:number}[]} pozycje */
+  /**
+   * @param {string} klucz
+   * @param {{id:string, dl:number, dalej?:boolean}[]} pozycje  dalej = następna część poprzedniej pozycji, leci zaraz po niej
+   */
   constructor(klucz, pozycje) {
     this.klucz = klucz;
     this.pozycje = pozycje.map((p) => ({ ...p, dl: p.dl > 0 ? p.dl : DOMYSLNA_DLUGOSC }));
     this.suma = this.pozycje.reduce((a, p) => a + p.dl, 0);
     this.przesuniecie = this.suma ? skrot(klucz) % this.suma : 0;
+    this.polowy = this.#polowy();
+    // Przy kilku nagraniach tasowanie tylko skracałoby przerwy między powtórkami, więc kolejność jest stała.
+    this.staly = this.polowy[0].bloki.length + this.polowy[1].bloki.length < 6;
     this.pamiec = new Map();
   }
 
-  #potasowane(cykl) {
-    const n = this.pozycje.length;
-    const k = [...Array(n).keys()];
-    if (n < 3) return k;
-    const los = losowe(skrot(`${this.klucz}/${cykl}`));
-    for (let i = n - 1; i > 0; i--) {
-      const j = Math.floor(los() * (i + 1));
-      [k[i], k[j]] = [k[j], k[i]];
+  // Obieg składa się z dwóch połówek o zbliżonym czasie. Najpierw leci pierwsza, potem druga, każda tasowana osobno.
+  // Dzięki temu między dwiema emisjami tego samego nagrania zawsze mija cała druga połówka.
+  // Części jednej całości siedzą w jednym bloku i lecą po kolei.
+  #polowy() {
+    const bloki = [];
+    this.pozycje.forEach((p, i) => {
+      if (!p.dalej || !i) bloki.push({ dl: 0, numery: [] });
+      bloki.at(-1).numery.push(i);
+      bloki.at(-1).dl += p.dl;
+    });
+    const polowy = [{ dl: 0, bloki: [] }, { dl: 0, bloki: [] }];
+    for (const blok of bloki.sort((a, b) => b.dl - a.dl)) {
+      const p = polowy[0].dl <= polowy[1].dl ? polowy[0] : polowy[1];
+      p.bloki.push(blok.numery);
+      p.dl += blok.dl;
     }
-    return k;
+    return polowy;
   }
 
-  // Kolejność w obiegu. To, co leciało pod koniec poprzedniego, nie może wrócić zaraz na początku:
-  // takie nagrania zamieniamy miejscami z czymś ze środka. Końcówki obiegu nie ruszamy,
-  // dzięki temu wystarczy znać samo tasowanie poprzedniego obiegu, bez cofania się dalej.
+  /** Numery pozycji w kolejności nadawania w danym obiegu. */
   #kolejnosc(cykl) {
     let k = this.pamiec.get(cykl);
-    if (k) return k;
-    k = this.#potasowane(cykl);
-    const n = k.length;
-    const m = Math.floor(n / 3);
-    if (m > 0) {
-      const swieze = new Set(this.#potasowane(cykl - 1).slice(n - m));
-      let j = m;
-      for (let i = 0; i < m; i++) {
-        if (!swieze.has(k[i])) continue;
-        while (swieze.has(k[j])) j++;
-        [k[i], k[j]] = [k[j], k[i]];
-        j++;
-      }
+    if (!k) {
+      const los = losowe(skrot(`${this.klucz}/${this.staly ? 'stale' : cykl}`));
+      k = this.polowy.flatMap((p) => potasuj(p.bloki, los)).flat();
+      if (this.pamiec.size > 24) this.pamiec.clear();
+      this.pamiec.set(cykl, k);
     }
-    if (this.pamiec.size > 24) this.pamiec.clear();
-    this.pamiec.set(cykl, k);
     return k;
   }
 

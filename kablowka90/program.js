@@ -27,16 +27,23 @@ export function nagranie(id) {
   return { id, kiedy, stacja, tytul, dl, kadr, autor };
 }
 
+// Lista nagrań kanału to „A B+C D”: B i C są częściami jednej całości i lecą po kolei.
+const bloki = (id) => id.trim().split(/\s+/);
+
 class Kanal {
   constructor({ nr, nazwa, opis, grupa, tag, id }) {
     Object.assign(this, { nr, nazwa, opis, grupa, tag });
-    const wszystkie = Array.isArray(id) ? id : id.trim().split(/\s+/);
-    const zywe = wszystkie.filter((i) => !martweNaStarcie.has(i));
-    this.id = zywe.length ? zywe : wszystkie;
+    const wszystkie = bloki(id).map((b) => b.split('+'));
+    const zywe = wszystkie.map((b) => b.filter((i) => !martweNaStarcie.has(i))).filter((b) => b.length);
+    this.bloki = zywe.length ? zywe : wszystkie;
+    this.id = this.bloki.flat();
   }
 
   get ramowka() {
-    this._ramowka ??= new Ramowka(`kanał ${this.nr}`, this.id.map((id) => ({ id, dl: NAGRANIA[id][3] })));
+    this._ramowka ??= new Ramowka(
+      `kanał ${this.nr}`,
+      this.bloki.flatMap((b) => b.map((id, i) => ({ id, dl: NAGRANIA[id][3], dalej: i > 0 }))),
+    );
     return this._ramowka;
   }
 
@@ -47,11 +54,24 @@ class Kanal {
   }
 }
 
+// Roczniki: te same nagrania ułożone latami. Z jednego kanału bierzemy najwyżej dwa dłuższe niż pół godziny,
+// inaczej rok 1991 byłby prawie samym kabaretem.
 const roczniki = [];
 for (let rok = 1990; rok <= 1999; rok++) {
-  const id = Object.keys(NAGRANIA).filter((i) => NAGRANIA[i][0].startsWith(String(rok)));
-  if (id.length > 1) {
-    roczniki.push({ nr: rok - 1900, nazwa: `Rok ${rok}`, opis: `Wszystko, co mamy z ${rok}`, grupa: 'Roczniki', tag: '', id });
+  const id = new Set();
+  const wziete = new Set();
+  for (const kanal of KANALY) {
+    let dlugie = 0;
+    for (const blok of bloki(kanal.id)) {
+      const czesci = blok.split('+');
+      if (wziete.has(czesci[0]) || !NAGRANIA[czesci[0]][0].startsWith(String(rok))) continue;
+      wziete.add(czesci[0]);
+      if (czesci.some((i) => NAGRANIA[i][3] > 1800) && ++dlugie > 2) continue;
+      id.add(blok);
+    }
+  }
+  if (id.size > 1) {
+    roczniki.push({ nr: rok - 1900, nazwa: `Rok ${rok}`, opis: `Co się nagrało w ${rok}`, grupa: 'Roczniki', tag: '', id: [...id].join(' ') });
   }
 }
 
