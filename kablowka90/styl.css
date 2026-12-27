@@ -288,6 +288,9 @@ body:not(.wlaczony) .szklo {
 .kartka .ps { margin-top: .35em; color: #333; transform: rotate(-1.2deg); }
 .karteczka:hover .kartka, .karteczka:focus-visible .kartka { transform: rotate(-1.5deg) scale(1.02); }
 .karteczka:focus-visible { outline-offset: -8px; }
+/* dotknięta, zanim wczytały się skrypty: karteczka znika, dioda mówi, że lampy się grzeją */
+.czeka .karteczka { visibility: hidden; }
+.czeka .dioda { background: #ffb02e; box-shadow: 0 0 9px #ffb02e; }
 
 /* ================= listwa pod ekranem ================= */
 

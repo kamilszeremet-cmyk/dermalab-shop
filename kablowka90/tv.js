@@ -801,3 +801,8 @@ ulozKasety();
 stan.nr = zAdresu() ?? stan.nr;
 zaznaczKasete(stan.nr);
 odswiezMagnetowid();
+
+// Dotknięcie sprzed wczytania (łapie je index.html) też się liczy.
+document.onclick = null;
+if (document.body.classList.contains('czeka')) wlacz();
+document.body.classList.remove('czeka');

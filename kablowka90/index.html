@@ -16,6 +16,18 @@
 <link rel="apple-touch-icon" href="grafika/ikona-192.png">
 <link rel="preload" href="fonty/kalam.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styl.css">
+<!-- Wszystkie moduły naraz zamiast jeden po drugim: na słabym zasięgu to robi różnicę. -->
+<link rel="modulepreload" href="tv.js">
+<link rel="modulepreload" href="kanaly.js">
+<link rel="modulepreload" href="program.js">
+<link rel="modulepreload" href="ramowka.js">
+<link rel="modulepreload" href="youtube.js">
+<link rel="modulepreload" href="efekty.js">
+<link rel="modulepreload" href="teksty.js">
+<link rel="modulepreload" href="telegazeta.js">
+<link rel="modulepreload" href="kanal-info.js">
+<link rel="modulepreload" href="muzyka.js">
+<link rel="modulepreload" href="imieniny.js">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -174,6 +186,18 @@
 
 <p class="tylko-czytnik" id="glos" role="status"></p>
 <noscript><p style="padding:1rem;color:#fff">Bez JavaScriptu ten telewizor jest tylko meblem.</p></noscript>
-<script type="module" src="tv.js"></script>
+<script>
+  // Zanim dojdzie reszta plików, telewizor już przyjmuje dotknięcie. Włączanie kończy tv.js.
+  document.onclick = (e) => {
+    if (e.target.closest('#karteczka, [data-k="pwr"]')) document.body.classList.add('czeka');
+  };
+  function bezPlikow() { // internet zerwał się w trakcie wczytywania
+    document.body.classList.remove('czeka');
+    document.querySelector('#karteczka b').textContent = 'Nie doszło. Dotknij jeszcze raz';
+    document.querySelector('#karteczka').setAttribute('aria-label', 'Strona się nie wczytała, spróbuj jeszcze raz');
+    document.onclick = () => location.reload();
+  }
+</script>
+<script type="module" src="tv.js" onerror="bezPlikow()"></script>
 </body>
 </html>
