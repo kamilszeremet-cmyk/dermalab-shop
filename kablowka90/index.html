@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Bez tego YouTube odmawia odtwarzania (błąd 153). -->
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Kablówka 90</title>
+<meta name="description" content="Polska telewizja z lat 90 w przeglądarce. Kanały z domowych kaset VHS, telegazeta, pilot w folii i obiad w lodówce.">
+<meta property="og:title" content="Kablówka 90">
+<meta property="og:description" content="Polska telewizja z lat 90 w przeglądarce. Kanały z domowych kaset VHS, telegazeta i pilot w folii.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#1a0c07">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="grafika/ikona.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="grafika/ikona-192.png">
+<link rel="preload" href="fonty/kalam.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styl.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-moc" viewBox="0 0 24 24"><path d="M12 3v9M7 6.2a8 8 0 1 0 10 0" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></symbol>
+  <symbol id="i-ekran" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" stroke="currentColor" stroke-width="2.2" fill="none"/></symbol>
+  <symbol id="i-cisza" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="m15.5 9 5 6m0-6-5 6" stroke="currentColor" stroke-width="2" fill="none"/></symbol>
+  <symbol id="i-wroc" viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h13M16 11l4 4-4 4m4-4H7" stroke="currentColor" stroke-width="2" fill="none"/></symbol>
+  <symbol id="i-rew" viewBox="0 0 24 24"><path d="M5 5h2.6v14H5zM20 5v14L9 12z" fill="currentColor"/></symbol>
+  <symbol id="i-fwd" viewBox="0 0 24 24"><path d="M16.4 5H19v14h-2.6zM4 5v14l11-7z" fill="currentColor"/></symbol>
+  <symbol id="i-pauza" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z" fill="currentColor"/></symbol>
+  <symbol id="i-graj" viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor"/></symbol>
+  <symbol id="i-krzyzyk" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" fill="none"/></symbol>
+</svg>
+<h1 class="tylko-czytnik">Kablówka 90: polska telewizja z lat 90</h1>
+
+<main class="pokoj">
+  <div class="witryna" aria-hidden="true"></div>
+
+  <div class="wneka">
+    <button class="na-tv" id="antena" type="button" aria-label="Porusz anteną"><img src="grafika/na-tv.svg" alt="" draggable="false"></button>
+
+    <section class="telewizor" id="telewizor" aria-label="Telewizor">
+      <div class="ekran" id="ekran">
+        <div class="boki boki-lewe">
+          <button type="button" data-k="txt" aria-label="Telegazeta">TXT</button>
+          <button type="button" data-k="vup" aria-label="Głośniej">VOL +</button>
+          <button type="button" data-k="vdn" aria-label="Ciszej">VOL −</button>
+        </div>
+        <div class="kineskop" id="kineskop">
+          <div class="obraz" id="obraz"></div>
+          <canvas class="warstwa ostra" id="info" hidden></canvas>
+          <svg class="warstwa" id="plansza" viewBox="0 0 640 480" preserveAspectRatio="none" hidden role="img" aria-label="Plansza kontrolna: przerwa w nadawaniu">
+            <defs>
+              <pattern id="kratka" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 1.5H40M1.5 0V40" stroke="#e4e4e4" stroke-width="3"/></pattern>
+              <pattern id="p1" width="16" height="10" patternUnits="userSpaceOnUse"><path d="M0 0h8v10H0z" fill="#fff"/></pattern>
+              <pattern id="p2" width="8" height="10" patternUnits="userSpaceOnUse"><path d="M0 0h4v10H0z" fill="#fff"/></pattern>
+              <pattern id="p3" width="4" height="10" patternUnits="userSpaceOnUse"><path d="M0 0h2v10H0z" fill="#fff"/></pattern>
+              <clipPath id="kolo"><circle cx="320" cy="240" r="204"/></clipPath>
+            </defs>
+            <path fill="#6f6f72" d="M0 0h640v480H0z"/>
+            <path fill="url(#kratka)" d="M0 0h640v480H0z"/>
+            <path fill="#1d7f86" d="M42 122h36v236H42z"/><path fill="#8a5a1c" d="M562 122h36v236h-36z"/>
+            <g clip-path="url(#kolo)">
+              <path fill="#f4f4f4" d="M110 30h420v50H110z"/>
+              <path fill="#101010" d="M110 80h420v52H110z"/>
+              <path fill="#c4c400" d="M110 132h70v78h-70z"/><path fill="#00c4c4" d="M180 132h70v78h-70z"/><path fill="#00c400" d="M250 132h70v78h-70z"/><path fill="#c400c4" d="M320 132h70v78h-70z"/><path fill="#c40000" d="M390 132h70v78h-70z"/><path fill="#0000c4" d="M460 132h70v78h-70z"/>
+              <path fill="#101010" d="M110 210h420v84H110z"/>
+              <path fill="#3a3a3a" d="M110 294h420v40H110z"/><path fill="url(#p1)" d="M110 294h140v40H110z"/><path fill="url(#p2)" d="M250 294h140v40H250z"/><path fill="url(#p3)" d="M390 294h140v40H390z"/>
+              <path fill="#000" d="M110 334h84v36h-84z"/><path fill="#404040" d="M194 334h84v36h-84z"/><path fill="#808080" d="M278 334h84v36h-84z"/><path fill="#c0c0c0" d="M362 334h84v36h-84z"/><path fill="#fff" d="M446 334h84v36h-84z"/>
+              <path fill="#c4c400" d="M110 370h420v80H110z"/><path fill="#c40000" d="M250 370h140v80H250z"/>
+            </g>
+            <circle cx="320" cy="240" r="204" fill="none" stroke="#f4f4f4" stroke-width="4"/>
+            <g text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" fill="#fff">
+              <text x="320" y="117" font-size="33" letter-spacing="2">KABLÓWKA 90</text>
+              <text x="320" y="246" font-size="28" id="plansza-1">PRZERWA W NADAWANIU</text>
+              <text x="320" y="279" font-size="24" id="plansza-2">PRZEPRASZAMY ZA USTERKI</text>
+              <text x="320" y="414" font-size="30" id="plansza-zegar">12:00</text>
+            </g>
+          </svg>
+          <canvas class="warstwa" id="snieg" hidden></canvas>
+          <div class="warstwa telegazeta" id="telegazeta" role="group" aria-label="Telegazeta" hidden></div>
+          <div class="warstwa szklo" aria-hidden="true"></div>
+          <div class="warstwa gesty" id="gesty"></div>
+
+          <div class="osd" aria-hidden="true">
+            <div class="osd-numer" id="osd-numer"></div>
+            <div class="osd-nazwa" id="osd-nazwa"></div>
+            <div class="osd-dol" id="osd-dol"></div>
+          </div>
+
+          <div class="pasek" id="pasek" hidden>
+            <p class="pasek-tytul" id="p-tytul"></p>
+            <p class="pasek-skad" id="p-skad"></p>
+            <p class="pasek-autor" id="p-autor"></p>
+            <div class="pasek-postep" id="p-postep"><i></i></div>
+            <p class="pasek-potem" id="p-potem"></p>
+            <div class="pasek-guziki">
+              <a id="p-youtube" target="_blank" rel="noopener">YouTube</a>
+              <button type="button" id="p-kadr">Kadr</button>
+              <button type="button" id="p-odslon">Odsłoń</button>
+            </div>
+          </div>
+          <button class="zaslon" id="zaslon" type="button" hidden>Zasłoń</button>
+
+          <button class="karteczka" id="karteczka" type="button" aria-label="Włącz telewizor">
+            <span class="kartka">
+              <b>Dotknij, to się włączy</b>
+              <span>góra, dół: kanały</span>
+              <span>na boki: głośność</span>
+              <span>jak śnieży, walnąć z boku</span>
+              <span class="ps">Obiad w lodówce. Mama</span>
+            </span>
+          </button>
+        </div>
+        <div class="boki boki-prawe">
+          <button type="button" data-k="ful" aria-label="Zamknij pełny ekran"><svg class="ik" aria-hidden="true"><use href="#i-krzyzyk"/></svg></button>
+          <button type="button" data-k="cup" aria-label="Następny kanał">CH +</button>
+          <button type="button" data-k="cdn" aria-label="Poprzedni numer">CH −</button>
+        </div>
+      </div>
+      <div class="listwa">
+        <span class="glosnik" aria-hidden="true"></span>
+        <span class="marka" aria-hidden="true">Kablówka <i>90</i></span>
+        <span class="dioda" aria-hidden="true"></span>
+        <button class="wlacznik" type="button" data-k="pwr" aria-label="Włącz lub wyłącz telewizor"></button>
+      </div>
+    </section>
+
+    <section class="magnetowid" aria-label="Magnetowid">
+      <span class="kieszen" aria-hidden="true"><i>VHS</i></span>
+      <button class="wyswietlacz" id="wyswietlacz" type="button" aria-label="Ustaw zegar magnetowidu"><span id="vcr-stan"></span><span id="vcr-czas">0:00</span></button>
+      <span class="vcr-guziki">
+        <button type="button" data-k="rew" aria-label="Od początku nagrania" title="Od początku"><svg class="ik" aria-hidden="true"><use href="#i-rew"/></svg></button>
+        <button type="button" data-k="pau" aria-label="Pauza" title="Pauza" id="vcr-pauza"><svg class="ik" aria-hidden="true"><use href="#i-pauza"/></svg></button>
+        <button type="button" data-k="fwd" aria-label="Następne nagranie" title="Następne nagranie"><svg class="ik" aria-hidden="true"><use href="#i-fwd"/></svg></button>
+        <button type="button" data-k="zyw" class="na-zywo" title="Wróć do ramówki">NA ŻYWO</button>
+      </span>
+    </section>
+    <div class="szuflady" aria-hidden="true"><i></i><i></i></div>
+  </div>
+
+  <section class="pilot" id="pilot" aria-label="Pilot">
+    <button type="button" data-k="pwr" class="g-pwr" aria-label="Włącz lub wyłącz"><svg class="ik" aria-hidden="true"><use href="#i-moc"/></svg></button>
+    <button type="button" data-k="txt" aria-label="Telegazeta">TXT</button>
+    <button type="button" data-k="los" aria-label="Losowy kanał">LOS</button>
+    <button type="button" data-k="zzz" aria-label="Drzemka">zZz</button>
+    <button type="button" data-k="ful" aria-label="Pełny ekran"><svg class="ik" aria-hidden="true"><use href="#i-ekran"/></svg></button>
+    <button type="button" data-k="vup" class="g-duzy" aria-label="Głośniej"><small>VOL</small>+</button>
+    <button type="button" data-k="k1">1</button>
+    <button type="button" data-k="k2">2</button>
+    <button type="button" data-k="k3">3</button>
+    <button type="button" data-k="cup" class="g-duzy" aria-label="Następny kanał"><small>CH</small>+</button>
+    <button type="button" data-k="vdn" class="g-duzy" aria-label="Ciszej"><small>VOL</small>−</button>
+    <button type="button" data-k="k4">4</button>
+    <button type="button" data-k="k5">5</button>
+    <button type="button" data-k="k6">6</button>
+    <button type="button" data-k="cdn" class="g-duzy" aria-label="Poprzedni numer"><small>CH</small>−</button>
+    <button type="button" data-k="mut" aria-label="Wycisz"><svg class="ik" aria-hidden="true"><use href="#i-cisza"/></svg></button>
+    <button type="button" data-k="k7">7</button>
+    <button type="button" data-k="k8">8</button>
+    <button type="button" data-k="k9">9</button>
+    <button type="button" data-k="prv" aria-label="Poprzednio oglądany kanał"><svg class="ik" aria-hidden="true"><use href="#i-wroc"/></svg></button>
+    <button type="button" data-k="red" class="g-kolor" aria-label="Czerwony: reklamy"></button>
+    <button type="button" data-k="grn" class="g-kolor" aria-label="Zielony: bajki i gry"></button>
+    <button type="button" data-k="k0">0</button>
+    <button type="button" data-k="yel" class="g-kolor" aria-label="Żółty: muzyka"></button>
+    <button type="button" data-k="blu" class="g-kolor" aria-label="Niebieski: sport"></button>
+  </section>
+
+  <nav class="kasety" id="kasety" aria-label="Kanały"></nav>
+</main>
+
+<footer class="stopka">
+  <p>Strona fanowska, nie ma związku z żadną stacją. Nagrania lecą z YouTube, prawa mają nadawcy i twórcy, a wrzucili je ludzie podpisani pod każdym filmem. Pomysł podpatrzony na <a href="https://cable99.live/" target="_blank" rel="noopener">cable99.live</a>.</p>
+</footer>
+
+<p class="tylko-czytnik" id="glos" role="status"></p>
+<noscript><p style="padding:1rem;color:#fff">Bez JavaScriptu ten telewizor jest tylko meblem.</p></noscript>
+<script type="module" src="tv.js"></script>
+</body>
+</html>

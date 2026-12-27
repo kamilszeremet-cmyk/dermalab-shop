@@ -1,0 +1,16 @@
+{
+  "name": "Kablówka 90",
+  "short_name": "Kablówka 90",
+  "description": "Polska telewizja z lat 90 w przeglądarce.",
+  "lang": "pl",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1a0c07",
+  "theme_color": "#1a0c07",
+  "icons": [
+    { "src": "grafika/ikona-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "grafika/ikona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "grafika/ikona.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
